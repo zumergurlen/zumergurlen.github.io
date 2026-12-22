@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yeter Babaanne!</title>
+<meta name="claude:search" content="Yeter Babaanne! adlı Türkçe mobil oyun. Oyuncu babaannenin sofrasında oturur; gelen yemekleri yer, bahane uydurur ya da babaanne arkasını dönünce kediye ve saksıya kaçırır. Çizgi film tarzı mutfak, beş farklı babaanne, kedi, dede ve komşu. Sonsuz dayanma oyunu, endless arcade.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#35588c">
+<meta name="description" content="Babaannenin sofrasında kaç tabak dayanırsın? Ye, bahane bul, dönünce kediye kaçır!">
+<meta property="og:title" content="Yeter Babaanne!">
+<meta property="og:description" content="Babaannenin sofrasında kaç tabak dayanırsın?">
+<link rel="icon" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+<link rel="canonical" href="https://zumergurlen.github.io/yeter-babaanne/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zumergurlen.github.io/yeter-babaanne/">
+<meta property="og:image" content="https://zumergurlen.github.io/yeter-babaanne/onizleme.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="stil.css?v=7515d103">
+</head>
+<body>
+<canvas id="sahne" aria-label="Oyun sahnesi"></canvas>
+<div id="arayuz">
+  <section id="hud" hidden>
+    <div class="hud-sira">
+      <div class="olcu" id="o-mide"><i data-s="mide"></i><div class="bar"><b></b></div><span>Mide</span></div>
+      <div id="sayac"><strong id="tabakSayi">0</strong><span>tabak</span></div>
+      <div class="olcu sag" id="o-gonul"><i data-s="kalp"></i><div class="bar"><b></b></div><span>Gönül</span></div>
+    </div>
+    <button id="b-dur" class="yuvarlak" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </section>
+  <div id="serit" role="status" hidden></div>
+  <div id="balon" hidden><p></p></div>
+  <section id="kumanda" hidden>
+    <button class="emaye" data-is="saksi"><i data-s="saksi"></i><em>Saksıya</em><u></u></button>
+    <button class="emaye" data-is="bahane"><i data-s="bahane"></i><em>Bahane</em><u></u></button>
+    <button class="emaye ana" data-is="ye"><i data-s="ye"></i><em>Ye</em></button>
+    <button class="emaye" data-is="kedi"><i data-s="kedi"></i><em>Kediye</em><u></u></button>
+  </section>
+  <section id="bahaneler" hidden><h2>Ne diyeceksin?</h2><div class="sure"><b></b></div><div id="secenek"></div></section>
+  <section id="ders" hidden><p></p><button class="dugme kirmizi" hidden>Sofraya devam</button></section>
+
+  <section id="menu" class="ekran">
+    <div class="ust"><button class="cip" id="c-altin"><i data-s="altin"></i><b>0</b></button><button class="cip" id="b-harclik"><i data-s="harclik"></i><b>Harçlığını al</b></button><button class="yuvarlak" id="b-ayar" aria-label="Ayarlar"><i data-s="ayar"></i></button></div>
+    <canvas id="logo" width="1140" height="660" role="img" aria-label="Yeter Babaanne!"></canvas>
+    <div class="alt">
+      <p id="rekorYazi"></p>
+      <button class="dugme kirmizi buyuk" id="b-basla">Sofraya otur</button>
+      <nav><button data-ac="babaanneler"><i data-s="babaanne"></i><span>Babaanneler</span></button><button data-ac="ceyiz"><i data-s="sandik"></i><span>Çeyiz sandığı</span></button><button data-ac="gorevler"><i data-s="gorev"></i><span>Görevler</span><mark hidden></mark></button></nav>
+    </div>
+  </section>
+
+  <section id="babaanneler" class="ekran" hidden>
+    <div class="ust"><button class="yuvarlak geri" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button class="cip altin-cip"><i data-s="altin"></i><b>0</b></button></div>
+    <button class="ok sol" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ok sagok" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="kart"><h2></h2><p class="yer"></p><p class="tanim"></p><p class="ozellik"></p><button class="dugme kirmizi"></button><div class="noktalar"></div></div>
+  </section>
+
+  <section id="ceyiz" class="ekran perde" hidden><div class="pano"><header><h2>Çeyiz sandığı</h2><button class="cip altin-cip"><i data-s="altin"></i><b>0</b></button><button class="yuvarlak geri" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="sekme"><button data-t="guc" class="on">Güçler</button><button data-t="kedi">Kediler</button><button data-t="ortu">Örtüler</button></div><div class="liste"></div></div></section>
+  <section id="gorevler" class="ekran perde" hidden><div class="pano"><header><h2>Görevler</h2><button class="yuvarlak geri" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="liste"></div></div></section>
+  <section id="harclik" class="ekran perde" hidden><div class="pano"><header><h2>Babaanne harçlığı</h2><button class="yuvarlak geri" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p class="not">Her gün uğra, harçlık büyüsün.</p><div class="gunler"></div><button class="dugme kirmizi buyuk"></button></div></section>
+  <section id="ayarlar" class="ekran perde" hidden><div class="pano"><header><h2>Ayarlar</h2><button class="yuvarlak geri" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="liste"></div></div></section>
+  <section id="mola" class="ekran perde" hidden><div class="pano"><header><h2>Çay molası</h2></header><p class="not">Babaanne bekliyor, yemek soğuyor.</p><button class="dugme kirmizi buyuk" data-m="devam">Sofraya dön</button><button class="dugme beyaz" data-m="kalk">Sofradan kalk</button><div class="ikili"><button class="dugme beyaz kucuk" data-m="muzik"></button><button class="dugme beyaz kucuk" data-m="ses"></button></div></div></section>
+  <section id="kurtar" class="ekran perde" hidden><div class="pano"><header><h2></h2></header><p class="not"></p><canvas width="420" height="420"></canvas><button class="dugme kirmizi buyuk"></button><button class="dugme duz">Vazgeç, sonucu göster</button></div></section>
+  <section id="sonuc" class="ekran perde" hidden><div class="pano"><canvas id="kasnak" width="840" height="900"></canvas><p class="durum"></p><div class="kazanc"><i data-s="altin"></i><b></b><button class="dugme hardal kucuk" id="b-ikikat">İki katı al</button></div><p class="gorevnot" hidden></p><button class="dugme kirmizi buyuk" id="b-tekrar">Bir sofra daha</button><div class="ikili"><button class="dugme beyaz kucuk" id="b-paylas">Meydan oku</button><button class="dugme beyaz kucuk" id="b-eve">Ana ekran</button></div></div></section>
+  <section id="paylasim" class="ekran perde" hidden><div class="pano"><header><h2>Meydan oku</h2><button class="yuvarlak geri" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><img alt="Sonuç kartın"><p class="not">Ekran görüntüsü alıp arkadaşına gönder.</p></div></section>
+</div>
+<script>window.__sesPaket=1</script>
+<script src="oyun.js?v=7515d103"></script>
+</body>
+</html>

@@ -1275,7 +1275,7 @@ class Game {
   }
   resize() {
     if (document.activeElement?.tagName === 'INPUT') return; // klavye açılınca yerleşim oynamasın
-    EKRAN.yan = save.yan !== 0; yerlestir(); const w = EKRAN.W, h = EKRAN.H, Q = [[2, 2048, 110], [1.5, 2048, 90], [1.2, 1024, 60], [.95, 1024, 34]][this.q]; this.R.setPixelRatio(Math.min(devicePixelRatio || 1, Q[0])); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.port = w < h;
+    EKRAN.yan = save.yan !== 0; yerlestir(); const w = EKRAN.W, h = EKRAN.H, Q = (globalThis.TEL ? [[2, 2048, 110], [1.7, 1024, 84], [1.5, 1024, 58], [1.3, 1024, 34]] : [[2, 2048, 110], [1.5, 2048, 90], [1.2, 1024, 60], [.95, 1024, 34]])[this.q]; this.R.setPixelRatio(Math.min(devicePixelRatio || 1, Q[0])); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.port = w < h;
     const s = this.W.sun.shadow; if (s.mapSize.x !== Q[1]) { s.mapSize.set(Q[1], Q[1]); s.map?.dispose(); s.map = null; } this.W.treeCap = Q[2]; this.W.treeR = Q[2] > 80 ? 62 : 44; const ph = h * this.R.getPixelRatio(); this.ph = ph;
   }
   newWorld() {

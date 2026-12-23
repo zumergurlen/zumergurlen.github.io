@@ -1,3 +1,22 @@
+// zemin yüksekliği: her şey düz çizilir, ekrana basılırken bulunduğu yerin yüksekliği kadar kaldırılır (yalnız Gönen)
+globalThis.YUKSEK = (() => {
+  const A = new THREE.Vector2(0, 0), B = new THREE.Vector4(0, 0, 1, 1), T = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType); T.needsUpdate = true; for (const q of [A, B, T]) q.clone = () => q;
+  const C = THREE.ShaderChunk; C.common += '\n#ifndef YUKS\n#define YUKS\nuniform highp sampler2D uYuk; uniform highp vec4 uYB; uniform highp vec2 uYA;\nhighp float yukH(highp vec2 p) { p = clamp((p - uYB.xy) * uYB.zw - .5, vec2(0.), vec2(textureSize(uYuk, 0)) - 1.001); ivec2 i = ivec2(p); highp vec2 f = p - vec2(i); return mix(mix(texelFetch(uYuk, i, 0).r, texelFetch(uYuk, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(uYuk, i + ivec2(0, 1), 0).r, texelFetch(uYuk, i + ivec2(1, 1), 0).r, f.x), f.y); }\n#endif\n';
+  C.project_vertex += `
+  if (uYA.x > .5) { highp vec4 yw = vec4(transformed, 1.);
+    #ifdef USE_INSTANCING
+      yw = instanceMatrix * yw;
+    #endif
+    yw = modelMatrix * yw; highp float yh = yukH(yw.xz);
+    #ifdef USE_INSTANCING
+      yh = mix(yh, yukH((modelMatrix * vec4(instanceMatrix[3].xyz, 1.)).xz), smoothstep(.6, 3.4, yw.y));
+    #endif
+    mvPosition.xyz += viewMatrix[1].xyz * (yh - uYA.y); gl_Position = projectionMatrix * mvPosition; }
+`;
+  const L = THREE.ShaderLib; for (const k of ['basic', 'lambert', 'phong', 'standard', 'physical', 'toon', 'points', 'dashed', 'sprite']) if (L[k]) Object.assign(L[k].uniforms, { uYuk: { value: T }, uYB: { value: B }, uYA: { value: A } });
+  if (L.sprite) L.sprite.vertexShader = L.sprite.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;', 'if (uYA.x > .5) mvPosition.xyz += viewMatrix[1].xyz * (yukH(modelMatrix[3].xz) - uYA.y);\n\tgl_Position = projectionMatrix * mvPosition;');
+  return { A, B, T, H: () => 0 };
+})();
 // ---------- küçük yardımcılar ----------
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

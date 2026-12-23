@@ -2157,6 +2157,55 @@ sar(Game, 'isBitir', function (e, a) { if (sehir?.paraM) sehir.paraM.visible = f
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { D.set(e.pointerId, e.target); sn = e.pointerId; } }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => D.delete(e.pointerId), true);
   addEventListener('touchstart', e => { if (e.touches.length === 1) birak(sn); }, { capture: true, passive: true }); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) setTimeout(() => { if (D.size && !bs) birak(null); }, 60); bs = e.touches.length; }, { capture: true, passive: true }); let bs = 0; addEventListener('touchstart', e => { bs = e.touches.length; }, { capture: true, passive: true });
   addEventListener('blur', () => birak(null)); document.addEventListener('visibilitychange', () => { if (document.hidden) birak(null); }); }
+
+
+// ---------- sinyal: sağ, sol, dörtlü; dönüş bitince kendi söner; trafik ve odadakiler de verir (+1 sol, -1 sağ, 2 dörtlü) ----------
+const SNY = globalThis.SNY = { y: 0, h: 0, mx: 0, t: 0, yan: 0 };
+{ const st = document.createElement('style'); st.textContent = `#sny{display:none}body[data-n="1"][data-s=play] #sny{display:flex;gap:8px;position:absolute;left:calc(20px + var(--l));bottom:calc(194px + var(--bt));width:172px;z-index:3;pointer-events:none}
+#sny button{flex:1.25;height:42px;min-width:44px;padding:0;border-radius:12px;background:#0d1b2a7a;box-shadow:inset 0 0 0 2px #ffffffb3;color:#fff;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}#sny button:nth-child(2){flex:1}#sny svg{width:26px;height:22px;display:block}
+#sny button.on{box-shadow:inset 0 0 0 2px #ff9a1f}#sny button.yan{background:#ff9a1f;color:#2a1500;box-shadow:inset 0 0 0 2px #ffd08a}
+body[data-n="1"][data-s=play] #app:not(.L) #sny{left:calc(12px + var(--l));bottom:calc(172px + var(--bt));width:148px;gap:6px}
+@media(max-height:383px),(orientation:portrait) and (max-width:383px){body[data-n="1"][data-s=play] .L #sny{flex-direction:column;width:52px;left:calc(198px + var(--l));bottom:calc(14px + var(--bt));gap:7px}body[data-n="1"][data-s=play] .L #sny button{flex:none;height:40px}}
+body:is([data-is="1"],[data-md="1"]) #sny{visibility:hidden!important}`; document.head.append(st);
+  const k = document.createElement('div'); k.id = 'sny'; const ok = d => `<svg viewBox="0 0 26 22" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+  k.innerHTML = `<button type="button" aria-label="Sol sinyal">${ok('M12 1v6h12v8H12v6L1 11z')}</button><button type="button" aria-label="Dörtlü"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M13 3l10 16H3z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg></button><button type="button" aria-label="Sağ sinyal">${ok('M14 1v6H2v8h12v6l11-10z')}</button>`; $('ctl').append(k);
+  [1, 2, -1].forEach((v, i) => { const b = k.children[i]; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); window.oyun.snd.start(); window.oyun.sinyalVer(v); }); b.addEventListener('click', e => { if (!e.detail) window.oyun.sinyalVer(v); }); });
+  addEventListener('keydown', e => { if (e.repeat || e.target.tagName === 'INPUT') return; const v = { ',': 1, '.': -1, m: 2, M: 2 }[e.key]; if (v) window.oyun?.sinyalVer(v); }); }
+Game.prototype.sinyalVer = function (v) { if (!this.nrm || this.is || this.mdf || this.state !== 'play') return; SNY.y = SNY.y === v ? 0 : v; SNY.h = this.P.h; SNY.mx = 0; SNY.t = 0; if (!SNY.y) this.snd.noise(.03, 'bandpass', 1300, 800, .12); };
+// arabanın kendi sinyal camını o tarafta parlat, dört köşeye parıltı koy
+let snMalz = null;
+const sinyalCiz = (car, y, yan) => {
+  if (!y && !car.sn) return; let S = car.sn;
+  if (!S || S.md !== !!car.modelli) { for (const m of S?.L || []) { m.parent?.remove(m); if (m.isMesh) m.geometry.dispose(); else m.material.dispose(); } S = car.sn = { md: !!car.modelli, L: [] }; snMalz ||= new THREE.MeshBasicMaterial({ color: 0xff8a14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, toneMapped: false });
+    for (const m of [...car.body.children]) if (m.isMesh && m.material === car.mA && m.visible) { const g = m.geometry, p = g.attributes.position, ix = g.index?.array, n = ix ? ix.length : p.count, Q = { 1: [], '-1': [] }; for (let i = 0; i < n; i += 3) { const a = [0, 1, 2].map(j => ix ? ix[i + j] : i + j), x = a.reduce((t, j) => t + p.getX(j), 0); for (const j of a) Q[x > 0 ? 1 : -1].push(p.getX(j), p.getY(j), p.getZ(j)); } for (const s of [1, -1]) if (Q[s].length) { const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(Q[s], 3)); const o = new THREE.Mesh(h, snMalz); o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.userData = { s, model: 1 }; car.body.add(o); S.L.push(o); } }
+    for (const [A, k] of [[car.gl, .78], [car.tl, .8]]) for (const q of A) { const s = q.position.x > 0 ? 1 : -1, o = new THREE.Sprite(q.material.clone()); o.material.color.set(0xff8000); o.material.opacity = 1; o.material.blending = THREE.NormalBlending; o.scale.set(k, k, 1); o.position.set(q.position.x + s * .12, q.position.y, q.position.z); o.userData = { s }; car.body.add(o); S.L.push(o); const c = new THREE.Sprite(o.material.clone()); c.material.color.set(0xffb347); c.scale.set(k * .5, k * .5, 1); c.position.copy(o.position); c.position.z += q.position.z > 0 ? .03 : -.03; c.userData = { s }; car.body.add(c); S.L.push(c); } }
+  for (const m of S.L) m.visible = yan && (y === 2 || y === m.userData.s);
+};
+sar(Game, 'sim', function (e, a) {
+  e.apply(this, a); const dt = a[0]; if (!this.nrm) { SNY.y = 0; return; } if (SNY.y === 1 || SNY.y === -1) { const f = wrapPi(this.P.h - SNY.h) * SNY.y, duz = Math.abs(NRM.A) < .3; SNY.mx = Math.max(SNY.mx, f); if (SNY.mx > .7 && duz || SNY.mx > 2.6) { SNY.son = (SNY.son || 0) + dt; if (SNY.son > .25) { SNY.y = 0; SNY.son = 0; } } else { SNY.son = 0; if (duz && SNY.mx < .35) { SNY.h = this.P.h; SNY.mx = 0; } } }
+});
+sar(Game, 'hud', function (e, a) {
+  e.apply(this, a); const T = performance.now(); if (SNY.sT === undefined || T - SNY.sT > 400) SNY.sT = T; const dt = (T - SNY.sT) / 1000; SNY.sT = T; if (this.state === 'play') SNY.t += dt; const yan = !!SNY.y && SNY.t % .72 < .38;
+  if (yan !== SNY.yan) { SNY.yan = yan; if (this.state === 'play' && this.nrm && (yan || SNY.y)) this.snd.noise(.022, 'bandpass', yan ? 2300 : 1500, yan ? 1500 : 900, .16); }
+  if (this.car) sinyalCiz(this.car, this.nrm ? SNY.y : 0, yan); const i = SNY.y + (yan ? 10 : 0); if (i !== SNY.i) { SNY.i = i; const B = $('sny').children; [1, 2, -1].forEach((v, j) => { const o = SNY.y === v || SNY.y === 2; B[j].classList.toggle('on', o); B[j].classList.toggle('yan', o && yan); B[j].setAttribute('aria-pressed', SNY.y === v); }); }
+});
+sar(Game, 'newWorld', function (e, a) { SNY.y = 0; return e.apply(this, a); });
+sar(Game, 'rescue', function (e, a) { SNY.y = 0; return e.apply(this, a); });
+// araba içi gösterge
+sar(Kokpit, 'ciz', function (e, a) { e.apply(this, a); if (!SNY.y) return; const c = this.cv.getContext('2d'); for (const s of [1, -1]) { const x = 192 - s * 34, o = SNY.yan && (SNY.y === 2 || SNY.y === s); c.fillStyle = o ? '#4dff7c' : '#1c3324'; c.beginPath(); c.moveTo(x - s * 13, 16); c.lineTo(x, 5); c.lineTo(x, 11); c.lineTo(x + s * 11, 11); c.lineTo(x + s * 11, 21); c.lineTo(x, 21); c.lineTo(x, 27); c.closePath(); c.fill(); } this.ct.needsUpdate = true; });
+// online oda
+sar(Game, 'odaEk', function (e, a) { const d = e.apply(this, a); if (SNY.y) d.sy = SNY.y; return d; });
+sar(Game, 'odaAl', function (e, a) { const [o, d] = a; o.sy = d.sy === 1 || d.sy === -1 || d.sy === 2 ? d.sy : 0; return e.apply(this, a); });
+sar(AcikOda, 'adim', function (e, a) { e.apply(this, a); const y = performance.now() / 720 % 1 < .53; for (const o of this.k.values()) if (o.r) sinyalCiz(o.r.car, o.sy || 0, y); });
+// trafik: kavşağa yaklaşırken döneceği tarafa sinyal verir
+sar(Sehir, 'trafikAdim', function (e, a) {
+  e.apply(this, a); const [dt, P] = a; if (!this.farI) return; let I = this.sinI; if (!I) { const n = 80, m = this.farI.material.clone(); m.color.set(0xff8000); m.size = 1.05; m.opacity = 1; m.blending = THREE.NormalBlending; I = this.sinI = new THREE.Points(new THREE.BufferGeometry(), m); I.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); I.frustumCulled = false; I.renderOrder = 6; this.farI.parent.add(I); }
+  const A = I.geometry.attributes.position, T0 = performance.now() / 700; let n = 0;
+  this.tr.forEach((t, j) => { if (t.x > 1e8) { t.syT = 0; return; } if (Math.hypot(t.x - P.x, t.z - P.z) > 110) return; t.syT = (t.syT || 0) - dt;
+    if (t.don && !t.r0.ring && !t.don.r.ring) { const k = (t.don.s - t.s) * t.d; if (k < 32 && k > -3) { const f = wrapPi(this.yonu(t.don.r, t.don.s2 + t.don.d * 11, t.don.d) - this.yonu(t.r0, t.don.s - t.d * 14, t.d)); if (Math.abs(f) > .5 && Math.abs(f) < 2.7) { t.sy = f > 0 ? 1 : -1; t.syT = 1.7; } } } if (t.sol) { t.sy = 1; t.syT = .4; }
+    if (t.syT > 0 && (T0 + j * .37) % 1 < .53 && n < 78) { const T = this.tk[t.t], s = Math.sin(t.r), c = Math.cos(t.r), g = t.sy * (t.t === 7 ? .3 : t.t > 4 ? 1.02 : .74), y = this.sinY?.(t) || 0; A.setXYZ(n++, t.x + s * (T.on + .06) + c * g, .74 + y, t.z + c * (T.on + .06) - s * g); A.setXYZ(n++, t.x + s * (T.ar - .1) + c * g, .86 + y, t.z + c * (T.ar - .1) - s * g); } });
+  I.geometry.setDrawRange(0, n); A.needsUpdate = true;
+});
 let kay = null; try { kay = JSON.parse(localStorage.getItem(KEY))?.map; } catch (e) {} if (kay === 'gonen' && window.oyun) { if (window.oyun.state === 'load') save.map = 'gonen'; else $('maps').querySelector('[data-m=gonen]').click(); }
 }
 

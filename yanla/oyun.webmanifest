@@ -1,6 +1,6 @@
 {
- "name": "Yanla: karda drift",
- "short_name": "Yanla",
+ "name": "Gazla Kanka",
+ "short_name": "Gazla Kanka",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",
@@ -15,17 +15,17 @@
  "theme_color": "#2f6fb8",
  "icons": [
   {
-   "src": "simge-192.png",
+   "src": "ikon-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "simge-512.png",
+   "src": "ikon-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "simge-maske.png",
+   "src": "ikon-maske.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

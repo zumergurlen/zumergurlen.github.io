@@ -1266,7 +1266,7 @@ class Game {
   }
   async load() {
     const bar = $('bar'), nf = () => new Promise(r => setTimeout(r, 16)); try { await Promise.race([Promise.all([document.fonts.load('800 40px Overpass'), document.fonts.load('600 20px Overpass')]), new Promise(r => setTimeout(r, 1800))]); } catch (e) {}
-    for (const p of this.W.build()) { bar.style.transform = `scaleX(${p})`; await nf(); } this.W.bakeEnvs(); bar.style.transform = 'scaleX(.95)'; await nf();
+    await Promise.race([CEVRE.hazir, new Promise(r => setTimeout(r, 12000))]); for (const p of this.W.build()) { bar.style.transform = `scaleX(${p})`; await nf(); } this.W.bakeEnvs(); bar.style.transform = 'scaleX(.95)'; await nf();
     this.tracks = new Tracks(this.W.scene); this.spray = new Spray(this.W.scene); this.snow = new Snowfall(this.W.scene); this.cars = {}; this.pick(save.car, true); this.resize(); addEventListener('resize', () => this.resize()); this.newWorld(); this.setHava(MAP.hava[0]); this.menuCam(0, true); this.R.compile(this.W.scene, this.cam);
     this.state = 'menu'; document.body.dataset.s = 'menu'; this.ui(); this.last = performance.now(); const loop = n => { requestAnimationFrame(loop); this.frame(n); }; requestAnimationFrame(loop);
   }

@@ -15,6 +15,7 @@ class Mqtt { // en küçük MQTT 3.1.1 istemcisi (yalnız abone ol + sakla)
   }
   raw(h, body) { const L = []; let n = body.length; do { let x = n % 128; n = Math.floor(n / 128); if (n) x |= 128; L.push(x); } while (n); if (this.w.readyState === 1) this.w.send(new Uint8Array([h, ...L, ...body])); }
   put(konu, s) { const f = () => this.raw(0x31, [...this.str(konu), ...new TextEncoder().encode(s)]); this.ok ? f() : this.q.push(f); }
+  pub(konu, s) { if (this.ok) this.raw(0x30, [...this.str(konu), ...new TextEncoder().encode(s)]); }
   close() { this.end = 1; clearInterval(this.iv); try { this.w.close(); } catch (e) {} this.ok = false; }
 }
 class Skor {

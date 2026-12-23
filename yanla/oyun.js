@@ -1013,15 +1013,17 @@ class Sound {
     } catch (err) { this.ready = false; }
   }
   engine(cyl) {
-    this.cyl = cyl; if (!this.ready) return; const c = this.ctx; (this.es || []).forEach(e => { try { e.s.stop(); } catch (x) {} });
-    const mk = (base, bright) => { const sr = c.sampleRate, cy = 120 / base, N = 14, n = Math.round(cy * N * sr), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), r = makeRng(cyl * 77 + base), amp = Array.from({ length: cyl }, () => .72 + r() * .5), off = Array.from({ length: cyl }, () => (r() - .5) * .07);
-      for (let q = 0; q < N; q++) for (let k = 0; k < cyl; k++) { const t0 = ((q + (k + off[k] + (r() - .5) * .03) / cyl) * cy * sr) | 0, a = amp[k] * (.9 + r() * .2), L = Math.min(n, sr * .05) | 0; for (let i = 0; i < L; i++) { const t = i / sr; d[(t0 + i + n) % n] += a * (Math.exp(-t * 85) * .6 * Math.sin(TAU * 96 * t) + Math.exp(-t * 95) * .8 * Math.sin(TAU * 235 * t) + Math.exp(-t * 130) * .62 * Math.sin(TAU * 430 * t) + bright * Math.exp(-t * 170) * .6 * Math.sin(TAU * 860 * t) + bright * Math.exp(-t * 330) * .5 * (r() * 2 - 1)); } }
+    this.cyl = cyl; const dz = this.dz = cyl === 'dizel'; if (dz) cyl = 4; if (!this.ready) return; const c = this.ctx; (this.es || []).forEach(e => { try { e.s.stop(); } catch (x) {} });
+    const mk = (base, bright) => { const sr = c.sampleRate, cy = 120 / base, N = 14, n = Math.round(cy * N * sr), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), r = makeRng(cyl * 77 + base), amp = Array.from({ length: cyl }, () => .72 + r() * .5), off = Array.from({ length: cyl }, () => (r() - .5) * .07), vur = Array.from({ length: cyl }, () => .95 + r() * .75);
+      for (let q = 0; q < N; q++) for (let k = 0; k < cyl; k++) { const t0 = ((q + (k + off[k] + (r() - .5) * .03) / cyl) * cy * sr) | 0, a = amp[k] * (.9 + r() * .2), L = Math.min(n, sr * .05) | 0; for (let i = 0; i < L; i++) { const t = i / sr; d[(t0 + i + n) % n] += a * (Math.exp(-t * 85) * .6 * Math.sin(TAU * 96 * t) + Math.exp(-t * 95) * .8 * Math.sin(TAU * 235 * t) + Math.exp(-t * 130) * .62 * Math.sin(TAU * 430 * t) + bright * Math.exp(-t * 170) * .6 * Math.sin(TAU * 860 * t) + bright * Math.exp(-t * 330) * .5 * (r() * 2 - 1)
+          + (dz ? Math.exp(-t * 48) * .75 * Math.sin(TAU * 74 * t) + vur[k] * (Math.exp(-t * 300) * .75 * Math.sin(TAU * 1450 * t) + Math.exp(-t * 420) * .6 * Math.sin(TAU * 2350 * t) + Math.exp(-t * 800) * .7 * (r() * 2 - 1)) : 0)); } } /* dizel: kalın gövde + enjektör takırtısı */
       let av = 0; for (const v of d) av += v / n; let m = 0; for (let i = 0; i < n; i++) { d[i] -= av; m = Math.max(m, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] /= m; const s = c.createBufferSource(); s.buffer = b; s.loop = true; const g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(this.ein); s.start(); return { s, g: g.gain, base }; };
-    this.es = [mk(1500, .5), mk(3300, .9), mk(5600, 1.3)];
+    this.es = dz ? [mk(1000, .1), mk(2100, .2), mk(3700, .35)] : [mk(1500, .5), mk(3300, .9), mk(5600, 1.3)];
+    if (this.tb) { this.tb.o.stop(); this.tb = null; } if (dz) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 2400; g.gain.value = 0; o.connect(g); g.connect(this.master); o.start(); this.tb = { o, g }; } /* turbo ıslığı */
   }
   update(o) {
-    if (!this.ready || this.ctx.state !== 'running') return; const t = this.ctx.currentTime, S = (p, v, k = .04) => p.setTargetAtTime(v, t, k), x = o.rpm; const w = [smooth(3000, 1500, x), smooth(1500, 3000, x) * smooth(5600, 3800, x), smooth(3800, 5600, x)];
-    this.es.forEach((e, i) => { S(e.s.playbackRate, x / e.base, .02); S(e.g, w[i] * .8); }); S(this.eg.gain, o.eng * (.15 + o.thr * .17 + x / 7000 * .06) * (o.cut ? .35 : 1), .025); S(this.elp.frequency, 620 + o.thr * 2600 + x * .38);
+    if (!this.ready || this.ctx.state !== 'running') return; const t = this.ctx.currentTime, S = (p, v, k = .04) => p.setTargetAtTime(v, t, k), dz = this.dz, x = dz ? 820 + Math.max(0, o.rpm - 900) * .58 : o.rpm, W = dz ? [1000, 2000, 2500, 3600] : [1500, 3000, 3800, 5600], w = [smooth(W[1], W[0], x), smooth(W[0], W[1], x) * smooth(W[3], W[2], x), smooth(W[2], W[3], x)];
+    this.es.forEach((e, i) => { S(e.s.playbackRate, x / e.base, .02); S(e.g, w[i] * .8); }); S(this.eg.gain, o.eng * (.15 + o.thr * .17 + x / 7000 * .06) * (o.cut ? .35 : 1) * (dz ? 1.35 - o.thr * .3 : 1), .025); S(this.elp.frequency, dz ? 1900 + o.thr * 1500 + x * .25 : 620 + o.thr * 2600 + x * .38); if (this.tb) { S(this.tb.g.gain, o.eng * o.thr * smooth(1300, 3000, x) * .012, .35); S(this.tb.o.frequency, 2100 + x * .95, .3); }
     const sp = o.speed; S(this.hiss.g, Math.min(.34, o.slip * .032) + o.scrape * .22); S(this.hiss.b.frequency, 1100 + sp * 42 + o.slip * 60); S(this.crun.g, Math.min(.5, sp * .022) * (o.slip > 1 ? 1.3 : 1)); S(this.crun.s.playbackRate, .6 + Math.min(1.1, sp / 26)); S(this.wind.g, .02 + o.snow * .09 + sp * sp * .00022, .2); S(this.wind.b.frequency, 260 + sp * 14 + Math.sin(t * .7) * 90 * o.snow, .2); S(this.rum.g, Math.min(.5, sp * .02));
   }
   noise(dur, type, f0, f1, vol) { if (!this.ready) return; const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; b.type = type; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(b); b.connect(g); g.connect(this.master); s.start(t, Math.random() * 2, dur); }
@@ -1091,17 +1093,51 @@ class OdaClaude { // Claude sayfası
   send(o) { this.rm?.presence({ y: o }).catch(() => {}); }
   close() { try { this.off?.(); this.rm?.leave(); } catch (e) {} this.rm = null; }
 }
+// Yedek hat: iki telefon birbirini doğrudan göremezse (mobil internet, kapalı wifi) mesajlar ücretsiz ortak sunucudan geçer
+class Yedek {
+  constructor(code, host, gel) { this.k = 'zumergurlen/yanla/oda1/' + code + '/'; this.host = host; this.gel = gel; this.c = new Map(); for (const u of [].concat(globalThis.YEDEK_URL || SkorSunucu)) this.ac(u, 3000); }
+  ac(u, bek) { if (this.end || this.tekU && this.tekU !== u) return; const tekrar = () => { this.c.delete(u); if (!this.end) setTimeout(() => this.ac(u, Math.min(30000, bek * 2)), bek); }; try { this.c.set(u, new Mqtt(u, this.k + (this.host ? 'g/' : 'h/'), { open: () => { bek = 3000; }, close: tekrar, msg: (k, s) => { if (s.length > 9000) return; let d; try { d = JSON.parse(s); } catch (e) { return; } if (d && typeof d === 'object') this.gel(u, k, d); } })); } catch (e) {} }
+  get var() { return [...this.c.values()].some(m => m.ok); }
+  yaz(u, t, d) { const m = this.c.get(u); if (m?.ok && m.w.bufferedAmount < 40000) m.pub(this.k + t, JSON.stringify(d, (k, v) => k === 'sk' ? undefined : v)); }
+  hepsi(t, d) { for (const u of this.c.keys()) this.yaz(u, t, d); }
+  tek(u) { this.tekU = u; for (const [k, m] of this.c) if (k !== u) { m.close(); this.c.delete(k); } }
+  kapat() { this.end = 1; for (const m of this.c.values()) m.close(); this.c.clear(); }
+}
 class OdaPeer { // normal site: kurucu ortadaki, herkes ona bağlanır
   async open(code, create, cb) {
-    this.cb = cb; this.con = new Map(); this.all = {}; this.seen = new Map(); if (!window.Peer) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.PEER_JS || PEERJS; s.onload = ok; s.onerror = () => no(new Error('Bağlantı dosyası yüklenemedi, interneti kontrol et.')); document.head.append(s); });
-    const id = 'yanla-oda-' + code, P = this.p = create ? new Peer(id, window.PEER_CFG) : new Peer(window.PEER_CFG); this.host = create;
-    await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('Bağlanamadı, interneti kontrol edip tekrar dene.')), 15000); P.on('open', () => { clearTimeout(t); ok(); }); P.on('error', e => { clearTimeout(t); no(e.type === 'unavailable-id' ? 'dolu' : new Error(e.type === 'peer-unavailable' ? 'Bu kodda oda yok.' : 'Bağlanamadı, tekrar dene.')); }); });
-    if (create) P.on('connection', c => { c.on('open', () => { if (this.con.size >= ENCOK - 1) { c.send({ dolu: 1 }); setTimeout(() => c.close(), 400); return; } this.con.set(c.peer, c); }); c.on('data', d => { if (!this.con.has(c.peer)) return; this.all[c.peer] = temizle(d); if (this.all[c.peer] && d?.sk && JSON.stringify(d.sk).length < 700) this.all[c.peer].sk = d.sk; this.seen.set(c.peer, performance.now()); cb.peer(c.peer, d); }); const g = () => { if (this.con.delete(c.peer)) { delete this.all[c.peer]; cb.left(c.peer); } }; c.on('close', g); c.on('error', g); });
-    else await new Promise((ok, no) => { const c = this.c = P.connect(id, { serialization: 'json', reliable: false }), t = setTimeout(() => no(new Error('Kurucuya bağlanılamadı. İkiniz de aynı Wi-Fi’da deneyin.')), 14000); P.on('error', e => { clearTimeout(t); no(new Error(e.type === 'peer-unavailable' ? 'Bu kodda oda yok.' : 'Bağlanamadı, tekrar dene.')); }); c.on('open', () => { clearTimeout(t); ok(); }); c.on('data', d => { if (d?.dolu) { this.full = 1; cb.dead('Oda dolu.'); return; } if (!d || typeof d !== 'object') return; const T = performance.now(); for (const k of Object.keys(d).slice(0, ENCOK)) if (k !== P.id) { this.seen.set(k, T); cb.peer(k, d[k]); } }); c.on('close', () => cb.dead()); });
-    this.iv = setInterval(() => { const T = performance.now(); for (const [k, t] of this.seen) if (T - t > 7000) { this.seen.delete(k); this.con.get(k)?.close(); this.con.delete(k); delete this.all[k]; cb.left(k); } }, 1000); return P.id;
+    this.cb = cb; this.con = new Map(); this.all = {}; this.seen = new Map(); this.lob = new Map(); this.sn = 0; if (!window.Peer) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.PEER_JS || PEERJS; s.onload = ok; s.onerror = () => no(new Error('Bağlantı dosyası yüklenemedi, interneti kontrol et.')); document.head.append(s); });
+    const id = 'yanla-oda-' + code, P = this.p = create ? new Peer(id, window.PEER_CFG) : new Peer(window.PEER_CFG); this.host = create; const BEKLE = 'Kurucu oyunu açık tutsun, kodu kontrol edip tekrar dene.';
+    if (create) this.y = new Yedek(code, true, (u, k, d) => this.yedekGel(u, k, d));
+    const acik = await new Promise((ok, no) => { const t = setTimeout(() => ok(false), 9000); P.on('open', () => { clearTimeout(t); ok(true); }); P.on('error', e => { if (e.type === 'unavailable-id' && !this.id) { clearTimeout(t); no('dolu'); } else if (!['peer-unavailable', 'unavailable-id'].includes(e.type)) { clearTimeout(t); ok(false); } }); });
+    /* kurucu kodu göndermek için başka uygulamaya geçince bağlantı düşer: dönünce aynı kodla yeniden kaydol */
+    const yine = () => { clearTimeout(this.yt); this.yt = setTimeout(() => { if (this.p === P && !P.destroyed && P.disconnected && this.id) try { P.reconnect(); } catch (e) {} }, 1500); }; P.on('disconnected', yine); this.gor = () => { if (!document.hidden) yine(); }; document.addEventListener('visibilitychange', this.gor);
+    if (create) {
+      for (let i = 0; !acik && !this.y.var && i < 30; i++) await new Promise(r => setTimeout(r, 200)); if (!acik && !this.y.var) throw new Error('Bağlanamadı, interneti kontrol edip tekrar dene.'); this.id = id;
+      P.on('connection', c => { c.on('open', () => { if (this.con.size >= ENCOK - 1) { c.send({ dolu: 1 }); setTimeout(() => c.close(), 400); return; } this.con.set(c.peer, c); }); c.on('data', d => { if (this.con.has(c.peer)) this.al(c.peer, d); }); const g = () => this.cik(c.peer); c.on('close', g); c.on('error', g); });
+    } else {
+      const rid = 'r' + Math.random().toString(36).slice(2, 12).padEnd(10, '0'); this.id = P.id;
+      await new Promise((ok, no) => {
+        let bit = 0, hi, t1, t2, yok = 0; const son = (f, v) => { if (bit) return; bit = 1; clearTimeout(t1); clearTimeout(t2); clearInterval(hi); f(v); }, bitir = () => son(no, new Error((yok ? 'Bu kodda oda yok. ' : 'Kurucuya bağlanılamadı. ') + BEKLE));
+        const yedek = () => { clearTimeout(t1); if (bit || this.y) return; this.y = new Yedek(code, false, (u, k, d) => { if (k !== 'all' && k !== rid || this.kanal && u !== this.kanal) return; if (!this.kanal) { if (bit) return; if (d.dolu) { son(no, new Error('Oda dolu.')); return; } if (d.x) return; this.kanal = u; this.id = rid; this.y.tek(u); try { P.destroy(); } catch (e) {} son(ok); } this.rid = rid; if (d.x) { cb.dead('Kurucu çıktı, oda kapandı.'); return; } this.dagit(d); }); hi = setInterval(() => this.y.hepsi('g/' + rid, { j: 1 }), 500); };
+        t2 = setTimeout(bitir, 17000); if (!acik) { yedek(); return; } t1 = setTimeout(yedek, 4000);
+        P.on('error', e => { if (e.type === 'peer-unavailable' && !yok) { yok = 1; clearTimeout(t2); t2 = setTimeout(bitir, 4500); } yedek(); });
+        const c = this.c = P.connect(id, { serialization: 'json', reliable: false }); c.on('open', () => { if (bit) return; if (this.y) { this.y.hepsi('g/' + rid, { x: 1 }); this.y.kapat(); this.y = null; } son(ok); }); c.on('data', d => this.dagit(d)); c.on('close', () => { if (!this.kanal) cb.dead(); });
+      });
+    }
+    this.iv = setInterval(() => { const T = performance.now(); for (const [k, t] of this.seen) if (T - t > (this.lob.get(k) ? 45000 : 7000)) { this.seen.delete(k); this.con.get(k)?.close(); this.con.delete(k); delete this.all[k]; cb.left(k); } }, 1000); return this.id;
   }
-  send(o) { if (this.host) { const b = { [this.p.id]: o, ...this.all }; for (const c of this.con.values()) if (c.open && (c.dataChannel?.bufferedAmount || 0) < 60000) c.send(b); } else if (this.c?.open) this.c.send(o); }
-  close() { clearInterval(this.iv); try { this.p?.destroy(); } catch (e) {} this.p = this.c = null; }
+  // kurucu: bir oyuncudan gelen durum
+  al(id, d) { this.all[id] = temizle(d); if (!this.all[id]) { delete this.all[id]; return; } if (d?.sk && JSON.stringify(d.sk).length < 700) this.all[id].sk = d.sk; this.seen.set(id, performance.now()); this.lob.set(id, this.all[id].st === 'lobi'); this.cb.peer(id, d); }
+  cik(id) { this.seen.delete(id); if (this.con.delete(id)) { delete this.all[id]; this.cb.left(id); } }
+  yedekGel(u, id, d) { if (!/^r[a-z0-9]{8,14}$/.test(id)) return; if (d.x) { this.cik(id); return; } let c = this.con.get(id); if (!c) { if (this.con.size >= ENCOK - 1) { this.y.yaz(u, 'h/' + id, { dolu: 1 }); return; } this.con.set(id, c = { yedek: u, open: true, close() {} }); this.lob.set(id, false); } c.yedek = u; if (d.j) this.seen.set(id, performance.now()); else this.al(id, d); }
+  // oyuncu: kurucudan gelen toplu durum
+  dagit(d) { if (d?.dolu) { this.full = 1; this.cb.dead('Oda dolu.'); return; } if (!d || typeof d !== 'object') return; const T = performance.now(); for (const k of Object.keys(d).slice(0, ENCOK)) if (k !== this.id && d[k] && typeof d[k] === 'object') { this.seen.set(k, T); this.lob.set(k, d[k].st === 'lobi'); this.cb.peer(k, d[k]); } }
+  send(o) {
+    const sira = o.st === 'lobi' || o.st === 'bitti' || ++this.sn & 1; // yedek hatta yarışta saniyede ~8 durum yeter
+    if (this.host) { const b = { [this.id]: o, ...this.all }, Y = new Set(); for (const c of this.con.values()) if (c.yedek) Y.add(c.yedek); else if (c.open && (c.dataChannel?.bufferedAmount || 0) < 60000) c.send(b); if (sira) for (const u of Y) this.y?.yaz(u, 'h/all', b); }
+    else if (this.kanal) { if (sira) this.y?.yaz(this.kanal, 'g/' + this.id, o); } else if (this.c?.open) this.c.send(o);
+  }
+  close() { clearInterval(this.iv); clearTimeout(this.yt); document.removeEventListener('visibilitychange', this.gor); if (this.y) { if (this.host) this.y.hepsi('h/all', { x: 1 }); else if (this.kanal) this.y.yaz(this.kanal, 'g/' + this.id, { x: 1 }); this.y.kapat(); this.y = null; } try { this.p?.destroy(); } catch (e) {} this.p = this.c = null; }
 }
 // karşıdaki oyuncunun arabası: gelen konumlar arası tahminle yumuşatılır
 class Rakip {
@@ -1169,6 +1205,7 @@ class Mqtt { // en küçük MQTT 3.1.1 istemcisi (yalnız abone ol + sakla)
   }
   raw(h, body) { const L = []; let n = body.length; do { let x = n % 128; n = Math.floor(n / 128); if (n) x |= 128; L.push(x); } while (n); if (this.w.readyState === 1) this.w.send(new Uint8Array([h, ...L, ...body])); }
   put(konu, s) { const f = () => this.raw(0x31, [...this.str(konu), ...new TextEncoder().encode(s)]); this.ok ? f() : this.q.push(f); }
+  pub(konu, s) { if (this.ok) this.raw(0x30, [...this.str(konu), ...new TextEncoder().encode(s)]); }
   close() { this.end = 1; clearInterval(this.iv); try { this.w.close(); } catch (e) {} this.ok = false; }
 }
 class Skor {
@@ -1192,7 +1229,7 @@ class Skor {
 const $ = id => document.getElementById(id), fmt = n => Math.round(n).toLocaleString('tr-TR');
 const YERLER = ['Kardüzü', 'Ayazgeçidi', 'Buzlugedik', 'Zemheri', 'Akyamaç', 'Tipibaşı', 'Soğukoluk', 'Kırağı', 'Buzdere', 'Karakış', 'Kurtini', 'Dondurmaz', 'Çatalçam', 'Sisli Bel', 'Poyrazlı', 'Son Durak'];
 const RENK = { doruk: ['#838a92', '#f1f3f5', '#1f3b57', '#7a1420'], taksi: ['#f5b700', '#17a398', '#e9ecef', '#20242a'], dolmus: ['#eceff1', '#f2d14b', '#9fd0e8', '#bcd6a0'], poyraz: ['#2f5d4a', '#b5551d', '#d8d2c0', '#2b2f36'], boran: ['#b3121a', '#e9ecef', '#14532d', '#1c2026'], tipi: ['#1c46ba', '#c9ced4', '#5b1a8a', '#101318'], ayaz: ['#f0b400', '#d9480f', '#eef1f4', '#0e7490'], kiragi: ['#8fb3c9', '#f1f3f5', '#5c2434', '#23303d'], lodos: ['#c2410c', '#d5d9de', '#17324d', '#15181c'], cig: ['#0f8a5f', '#e23b2e', '#f2c230', '#2456a6'], zemheri: ['#5b6b3a', '#d9dde1', '#7c1d1d', '#22262b'] };
-const CYL = { boran: 4, doruk: 4, taksi: 4, tipi: 6, dolmus: 4, poyraz: 6, ayaz: 5, kiragi: 4, lodos: 4, cig: 3, zemheri: 4 }, ENVK = [1, .95, 1, .75, .85, 1];
+const CYL = { boran: 4, doruk: 4, taksi: 4, tipi: 6, dolmus: 4, poyraz: 6, ayaz: 5, kiragi: 'dizel', lodos: 4, cig: 3, zemheri: 4 }, ENVK = [1, .95, 1, .75, .85, 1];
 const KEY = 'yanla1', save = Object.assign({ best: 0, dist: 0, total: 0, car: 'boran', col: { boran: 0, tipi: 0, ayaz: 0 }, snd: 1, assist: 1, cam: 0, seen: 0, ctl: 'tilt', hs: 1, off: 0, yan: 1 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 save.col = Object.assign(Object.fromEntries(Object.keys(CARS).map(k => [k, 0])), save.col); save.rec = save.rec || { dag: { p: save.best || 0, d: save.dist || 0 } }; if (!HARITA[save.map]) save.map = 'dag'; if (!CARS[save.car]) save.car = 'boran';
 const BOYA = ['#b3121a', '#7a1420', '#d9480f', '#f0b400', '#f2d14b', '#1f7a3d', '#2f5d4a', '#17a398', '#1c46ba', '#1f3b57', '#5b1a8a', '#d6457f', '#f1f3f5', '#aab0b7', '#5b636c', '#15181d'];

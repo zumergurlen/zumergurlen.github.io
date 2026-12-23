@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yanla sıralaması</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a7042">
+<link rel="icon" href="simge-192.png">
+<meta property="og:title" content="Yanla sıralaması">
+<meta property="og:description" content="Karda en iyi kim yanlıyor?">
+<meta property="og:image" content="https://zumergurlen.github.io/yanla/onizleme.jpg">
+<style>
+@font-face{font-family:Overpass;font-style:normal;font-weight:600;font-display:swap;src:url(font/overpass-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Overpass;font-style:normal;font-weight:600;font-display:swap;src:url(font/overpass-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-style:normal;font-weight:800;font-display:swap;src:url(font/overpass-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Overpass;font-style:normal;font-weight:800;font-display:swap;src:url(font/overpass-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-style:normal;font-weight:900;font-display:swap;src:url(font/overpass-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Overpass;font-style:normal;font-weight:900;font-display:swap;src:url(font/overpass-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-style:italic;font-weight:800;font-display:swap;src:url(font/overpass-latin-ext-800-italic.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Overpass;font-style:italic;font-weight:800;font-display:swap;src:url(font/overpass-latin-800-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-style:italic;font-weight:900;font-display:swap;src:url(font/overpass-latin-ext-900-italic.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Overpass;font-style:italic;font-weight:900;font-display:swap;src:url(font/overpass-latin-900-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b2239;color:#fff;font:600 17px/1.35 Overpass,Arial,sans-serif}
+header{background:#0a7042;padding:26px 18px 16px;border-bottom:5px solid #fff}header div,main{max-width:1080px;margin:auto}
+h1{margin:0;font-weight:900;font-size:clamp(36px,9vw,56px);line-height:1}header a{display:inline-block;margin-top:14px;background:#0b4ea2;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:13px 20px 9px;box-shadow:inset 0 0 0 2px #fff}
+main{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px}h2{margin:0 0 6px;font-weight:900;font-size:24px}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:28px 1fr auto;column-gap:8px;padding:9px 0 5px;border-top:2px solid #ffffff33;align-items:baseline}li b{font-weight:900}li span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li em{font:italic 800 20px/1.1 Overpass,Arial,sans-serif;font-variant-numeric:tabular-nums}li small{grid-column:2/4;font-size:14px}li:first-child b,li:first-child span,li:first-child em{color:#ffd400}
+#durum{max-width:1080px;margin:auto;padding:0 18px 26px;font-size:15px}
+</style>
+</head>
+<body>
+<header><div><h1>Yanla sıralaması</h1><a href="./">Oyuna gir</a></div></header>
+<main id="m"></main>
+<p id="durum" role="status">Liste geliyor…</p>
+<script src="skor.js?v=1ae86859"></script>
+<script>
+const m = document.getElementById('m'), d = document.getElementById('durum'), f = n => n.toLocaleString('tr-TR'), e = (t, x) => { const o = document.createElement(t); o.textContent = x; return o; };
+const S = new Skor(ciz); function ciz() { m.replaceChildren(...Object.entries(SKOR_YER).map(([k, ad]) => { const s = document.createElement('section'), o = document.createElement('ol'), L = S.sira(k); s.append(e('h2', ad)); L.forEach((r, i) => { const li = document.createElement('li'); li.append(e('b', i + 1), e('span', r.n), e('em', f(r.p)), e('small', [SKOR_ARABA[r.c], r.d ? (r.d / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' km' : ''].filter(Boolean).join(', '))); o.append(li); }); s.append(L.length ? o : e('p', 'Henüz skor yok.')); return s; }));
+  d.textContent = S.durum === 'yok' ? 'Sıralamaya şu an ulaşılamıyor. Biraz sonra sayfayı yenile.' : S.durum === 'bekle' ? 'Liste geliyor…' : 'Oyunda “Sıralama” ekranından katılanlar burada görünür.'; }
+ciz(); S.baglan();
+</script>
+</body>
+</html>

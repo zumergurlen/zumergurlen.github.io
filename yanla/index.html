@@ -92,15 +92,15 @@ body[data-s=menu] #menu{opacity:1;visibility:visible}
 #menu .title b{font-size:clamp(44px,13vw,60px)}
 #menu .title{padding:18px 30px 13px}
 #rec{margin:10px 0 0;text-align:center;color:var(--ink);background:#ffffffc7;border-radius:20px;padding:6px 14px 4px;font-size:15px}
-#ekle{margin-top:9px;min-height:44px;padding:10px 16px 7px 12px;border-radius:22px;background:#0d1b2a99;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:7px}#ekle svg{width:20px;height:20px;margin-top:-3px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}#menu .top br{display:none}
+.top .hap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:9px}.L .top .hap{justify-content:flex-start;flex-direction:column;align-items:flex-start}
+#sbtn,#ekle{min-height:44px;padding:10px 16px 7px 12px;border-radius:22px;background:#0d1b2a99;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:7px}#sbtn svg,#ekle svg{width:20px;height:20px;margin-top:-3px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
 #setb{position:absolute;top:calc(20px + var(--t));right:calc(14px + var(--rt))}
 .ico{width:46px;height:46px;border-radius:50%;background:#0d1b2a8c;display:grid;place-items:center}.ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #dock{grid-row:3;width:min(100%,420px);display:grid;gap:12px}
 #carp{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;text-shadow:0 1px 8px #06182c99}
 #carp .ico{width:52px;height:52px}
 #cname{font:800 italic 34px/1 Overpass,sans-serif;margin:0}#ctype{margin:4px 0 0;font-size:15px}
-#cols{display:flex;gap:6px;justify-content:center}
-#cols button{width:44px;height:44px;display:grid;place-items:center}#cols button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px #fff,0 2px 6px #0006}#cols button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #fff}
+#cols{justify-self:center;min-height:44px;padding:8px 18px 5px 9px;border-radius:24px;background:#0d1b2a8c;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:10px}#cols i{width:28px;height:28px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px #fff;margin-top:-3px}
 #maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #maps button{position:relative;height:76px;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px #06182c66}
 #maps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -129,11 +129,11 @@ body[data-s=menu] #menu{opacity:1;visibility:visible}
 </style>
 <div class="lay" id="menu">
   <div class="top"><div class="sign title"><svg class="cap" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 20C0 8 14 9 24 8 38 1 62 6 80 5c22-6 44-2 66 0 24-6 50 0 70-1 22-4 40 0 56 3 14-1 28 2 26 13-4 9-12 2-20 3-9 5-17-4-28-3-14 8-24-1-38 0-15 7-28-3-44-1-14 6-26 0-40 0-16 6-26-2-42 0-13 7-24-1-36 1-12 6-20-3-28 0-8 4-18 7-20 0Z"/></svg><b>YANLA</b><span>Karda drift</span></div>
-  <p id="rec"></p><br><button type="button" id="ekle" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ana ekrana ekle</button></div>
+  <p id="rec"></p><div class="hap"><button type="button" id="sbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg>Sıralama</button><button type="button" id="ekle" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ana ekrana ekle</button></div></div>
   <button type="button" class="ico" id="setb" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg></button>
   <div id="dock">
     <div id="carp"><button type="button" class="ico" id="prev" aria-label="Önceki araba"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="cname">Boran</h2><p id="ctype"></p></div><button type="button" class="ico" id="next" aria-label="Sonraki araba"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    <div id="cols"></div>
+    <button type="button" id="cols"><i id="ckut"></i>Boya ve plaka</button>
     <div id="lock" hidden><span id="lockt"></span><div><i id="lockb"></i></div></div>
     <div id="maps" role="group" aria-label="Harita"></div>
     <div class="two"><button type="button" class="sign btn" id="go">Zamana karşı <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 28V16q0-6 6-6h9M19 4l6 6-6 6"/></svg></button>
@@ -242,7 +242,7 @@ body[data-s=pause] #pause,body[data-s=over] #over,body.st:is([data-s=menu],[data
 .L #osc{font-size:48px}
 </style>
 <div class="lay" id="pause"><h2>Mola</h2><button type="button" class="sign btn" id="res">Devam et <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V6M9 13l7-7 7 7"/></svg></button><button type="button" class="sign b btn s" id="pset">Ayarlar</button><button type="button" class="sign b btn s" id="quit">Garaja dön</button></div>
-<div class="lay" id="over"><div class="res"><h2 id="oh"></h2><p id="osc">0</p><dl id="orows"></dl><ol id="nlist"></ol></div><button type="button" class="sign btn" id="again">Tekrar yanla <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 28V16q0-6 6-6h9M19 4l6 6-6 6"/></svg></button><button type="button" class="sign b btn s" id="gar">Garaja dön</button></div>
+<div class="lay" id="over"><div class="res"><h2 id="oh"></h2><p id="osc">0</p><dl id="orows"></dl><ol id="nlist"></ol><p id="osira"></p></div><button type="button" class="sign btn" id="again">Tekrar yanla <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 28V16q0-6 6-6h9M19 4l6 6-6 6"/></svg></button><button type="button" class="sign b btn s" id="osir">Sıralama</button><button type="button" class="sign b btn s" id="gar">Garaja dön</button></div>
 <style>
 body.nt[data-s=menu] #net{opacity:1;visibility:visible}
 #net{background:#0d1b2af7;display:grid;grid-template-columns:min(100%,360px);align-content:safe center;justify-content:center;gap:12px;overflow-y:auto;touch-action:pan-y;z-index:3}
@@ -270,6 +270,32 @@ body.ek[data-s=menu] #kur{opacity:1;visibility:visible}
 #kur{background:#0d1b2af7;display:grid;grid-template-columns:min(100%,460px);align-content:safe center;justify-content:center;gap:14px;overflow-y:auto;touch-action:pan-y;z-index:4}
 #kur ol{margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:12px;font-size:17px}#kur li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}#kur li::before{content:counter(a);width:32px;height:32px;border-radius:8px;background:var(--b);box-shadow:inset 0 0 0 2px #fff;display:grid;place-items:center;font-weight:800;padding-top:4px}#kur li span{padding-top:6px}#kur svg.i{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style>
+/* boya ve plaka: araba solda görünür kalır */
+body.by[data-s=menu] #boya{opacity:1;visibility:visible}body.by #menu{opacity:0;visibility:hidden}
+#boya{pointer-events:none;display:grid;align-content:end;justify-items:center;z-index:3}.L #boya{align-content:center;justify-items:end}
+#bic{pointer-events:auto;width:min(100%,372px);background:#0d1b2ae0;border-radius:16px;padding:16px;display:grid;gap:12px}#bic h2{font-size:24px}
+#bkut{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;justify-items:center}#bkut button{width:44px;height:44px;display:grid;place-items:center}#bkut button::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px #ffffff99}#bkut button[aria-pressed=true]::before{box-shadow:0 0 0 3px #0d1b2a,0 0 0 6px #fff}
+.alt{display:grid;grid-template-columns:1fr 112px;gap:12px}.alt label{font-size:15px;display:grid;gap:4px}
+#bpl{font:800 24px/1 Overpass,sans-serif;color:#111;background:linear-gradient(90deg,#1246a8 18px,#f4f4f0 18px);border:0;border-radius:8px;min-height:48px;padding:6px 10px 1px 28px;width:100%;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+#bozel{appearance:none;-webkit-appearance:none;width:100%;height:48px;border:0;border-radius:8px;padding:4px;background:#fff}#bozel::-webkit-color-swatch-wrapper{padding:0}#bozel::-webkit-color-swatch{border:0;border-radius:5px}
+/* sıralama */
+body.sr:is([data-s=menu],[data-s=over]) #sir{opacity:1;visibility:visible}
+#sir{background:#0d1b2af7;display:grid;grid-template-columns:min(100%,440px);grid-template-rows:auto auto auto minmax(90px,1fr) auto;justify-content:center;gap:10px;z-index:5}
+#smap button{font-size:14px;min-height:44px;padding-inline:4px}#stip button{min-height:44px}
+#sliw{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}#slis{list-style:none;margin:0;padding:0}#slis li{display:grid;grid-template-columns:30px 1fr auto;column-gap:8px;padding:8px 2px 5px;border-top:2px solid #ffffff2e;align-items:baseline}#slis b{font-weight:900;font-size:18px}#slis span{font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#slis em{font:800 italic 20px/1.1 Overpass,sans-serif;font-variant-numeric:tabular-nums}#slis small{grid-column:2/4;font-size:14px;opacity:.85}#slis .me b,#slis .me span,#slis .me em{color:#ffd400}
+#sbos,#sdur{margin:6px 0;font-size:15px}#sdur{margin:0;color:#ffd400}#sdur:empty{display:none}
+#spay{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:end}#spay{margin:0 0 14px;padding:12px;border-radius:12px;background:#ffffff14}#spay p{grid-column:1/3;margin:0;font-size:14px}#spay label{font-size:15px;display:grid;gap:4px}#sad{font:800 18px/1 Overpass,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:10px;min-height:46px;padding:6px 12px 2px;width:100%;-webkit-user-select:text;user-select:text}#spay .btn{min-height:46px;font-size:17px;padding:10px 18px 7px;width:auto}
+.L #sir{grid-template-columns:minmax(0,270px) minmax(0,400px);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:28px;row-gap:9px}.L #sir>*{grid-column:1}.L #sir #sliw{grid-column:2;grid-row:1/6}.L #smap{grid-auto-flow:row;grid-template-columns:1fr 1fr}.son{display:grid;gap:10px}.L #sir .son{align-self:end;gap:7px}.L #bic{gap:8px;padding:11px 16px}.L #bic h2{font-size:20px}.L #bkut button{height:40px}.L #bpl,.L #bozel{min-height:42px;height:42px}.L #byx{min-height:42px;padding-block:8px 5px}.L #spay p{font-size:13px;line-height:1.25}.L #sir{padding-top:calc(10px + var(--t));padding-bottom:calc(10px + var(--bt));row-gap:7px}.L #sir h2{font-size:24px}.L #smap button,.L #stip button{min-height:40px}
+#osira{margin:8px 0 0;font-size:16px;color:#ffd400}#osira:empty{display:none}body[data-f="2"] #osir,body[data-f="1"] #osir{display:none}
+.L #over{row-gap:9px}.L #over .res{grid-row:1/4}
+</style>
+<div class="lay" id="boya"><div id="bic"><h2>Boya ve plaka</h2><div id="bkut"></div><div class="alt"><label>Plaka<input id="bpl" maxlength="10" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="90 KAR 01"></label><label>Kendi rengin<input type="color" id="bozel"></label></div><button type="button" class="sign btn s" id="byx">Tamam</button></div></div>
+<div class="lay" id="sir"><h2>Sıralama</h2>
+  <div class="seg" id="stip" role="radiogroup" aria-label="Liste"><button type="button" role="radio" data-v="ark">Arkadaşlar</button><button type="button" role="radio" data-v="ben">Benim</button></div>
+  <div class="seg" id="smap" role="radiogroup" aria-label="Harita"><button type="button" role="radio" data-m="dag">Dağ</button><button type="button" role="radio" data-m="mahalle">Mahalle</button><button type="button" role="radio" data-m="gol">Göl</button><button type="button" role="radio" data-m="peri">Peri Bacaları</button></div>
+  <div id="sliw"><div id="spay"><p>Katılırsan adın ve en iyi skorların herkesin görebildiği bir listeye yazılır.</p><label>Adın<input id="sad" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><button type="button" class="sign btn" id="skat">Katıl</button></div><p id="sdur" role="status"></p><ol id="slis"></ol><p id="sbos"></p></div>
+  <div class="son"><button type="button" class="lnk" id="scik">Beni listeden sil</button><button type="button" class="sign b btn s" id="srx">Kapat</button></div></div>
 <div class="lay" id="kur"><h2>Ana ekrana ekle</h2><ol id="kad"></ol><button type="button" class="sign b btn s" id="kurx">Tamam</button></div>
 <div class="lay" id="set"><h2>Ayarlar</h2>
   <div class="col">
@@ -293,7 +319,7 @@ body.ek[data-s=menu] #kur{opacity:1;visibility:visible}
 
 <script>window.PEER_JS = 'peerjs.min.js';</script>
 <script src="three.min.js"></script>
-<script src="oyun.js?v=e0e84525"></script>
+<script src="oyun.js?v=1ae86859"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

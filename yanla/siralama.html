@@ -34,7 +34,7 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:28px
 <header><div><h1>Yanla sıralaması</h1><a href="./">Oyuna gir</a></div></header>
 <main id="m"></main>
 <p id="durum" role="status">Liste geliyor…</p>
-<script src="skor.js?v=d7af9263"></script>
+<script src="skor.js?v=aa617735"></script>
 <script>
 const m = document.getElementById('m'), d = document.getElementById('durum'), f = n => n.toLocaleString('tr-TR'), e = (t, x) => { const o = document.createElement(t); o.textContent = x; return o; };
 const S = new Skor(ciz); function ciz() { m.replaceChildren(...Object.entries(SKOR_YER).map(([k, ad]) => { const s = document.createElement('section'), o = document.createElement('ol'), L = S.sira(k); s.append(e('h2', ad)); L.forEach((r, i) => { const li = document.createElement('li'); li.append(e('b', i + 1), e('span', r.n), e('em', f(r.p)), e('small', [SKOR_ARABA[r.c], r.d ? (r.d / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' km' : ''].filter(Boolean).join(', '))); o.append(li); }); s.append(L.length ? o : e('p', 'Henüz skor yok.')); return s; }));

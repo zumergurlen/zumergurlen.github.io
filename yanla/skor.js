@@ -2,7 +2,7 @@
 // Arkadaş sıralaması ücretsiz, herkese açık üç MQTT sunucusunda durur (biri çalışsa yeter).
 // Oraya yalnız oyuncunun yazdığı ad ve en iyi skorları gider, o da "Sıralamaya katıl" dedikten sonra.
 const SkorSunucu = globalThis.SKOR_URL || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'], SKOR_KONU = globalThis.SKOR_KONU || 'zumergurlen/yanla/skor1/';
-const SKOR_YER = { dag: 'Dağ Geçidi', mahalle: 'Karlı Mahalle', gol: 'Donmuş Göl', peri: 'Peri Bacaları' }, SKOR_ARABA = { boran: 'Boran', doruk: 'Doruk', taksi: 'Taksi', tipi: 'Tipi', dolmus: 'Dolmuş', poyraz: 'Poyraz', ayaz: 'Ayaz' };
+const SKOR_YER = { dag: 'Dağ Geçidi', mahalle: 'Karlı Mahalle', gol: 'Donmuş Göl', peri: 'Peri Bacaları' }, SKOR_ARABA = { boran: 'Boran', doruk: 'Doruk', taksi: 'Taksi', tipi: 'Tipi', dolmus: 'Dolmuş', poyraz: 'Poyraz', ayaz: 'Ayaz', kiragi: 'Kırağı', lodos: 'Lodos', cig: 'Çığ', zemheri: 'Zemheri' };
 const temizAd = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim().slice(0, 12);
 class Mqtt { // en küçük MQTT 3.1.1 istemcisi (yalnız abone ol + sakla)
   constructor(url, konu, cb) {

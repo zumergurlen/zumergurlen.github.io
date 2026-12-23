@@ -14,7 +14,7 @@ const MODEL = {
   silindir: { meltem: 4, karayel: 5, esinti: 3, firtina: 4 },
   var(id) { return Object.hasOwn(this.olcu, id); },
   // yedek gövde: model inene kadar (ya da inemezse) görünen kaba araba
-  govdeler(BODY) { for (const id in this.olcu) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } BODY[id] = B; } },
+  govdeler(BODY) { for (const id in this.olcu) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
   ekle(t) { for (const id in this.olcu) { t.RENK[id] = this.renk[id]; t.PLAKA[id] = this.plaka[id]; t.CYL[id] = this.silindir[id]; t.SKOR_ARABA[id] = this.arabalar[id].ad; } },
   // --- glb okuyucu: her düğümün parçalarını { düğüm: { malzeme: geometri } } olarak verir
   oku(buf) {
@@ -48,4 +48,17 @@ const MODEL = {
     }).catch(h => console.warn('Araba modeli takılamadı, kaba gövde kalıyor:', h));
   },
 };
+// Blender'da yapılan altı yeni araba (kendi tasarımımız)
+Object.assign(MODEL.olcu, {"imbat": {"burun": 2.13, "kuyruk": -2.32, "hw": 0.865, "a": 1.25, "b": 1.36, "iz": 0.737, "far": [0.665, 0.6452, 2.0329], "stop": [0.666, 0.9324, -2.2113], "tavan": 1.502, "kaput": 1.13, "kemer": 0.975, "plaka_on": [0.0, 0.44, 2.1456], "plaka_arka": [0.0, 0.7686, -2.2941]}, "atmaca": {"burun": 2.39, "kuyruk": -2.45, "hw": 0.916, "a": 1.39, "b": 1.46, "iz": 0.783, "far": [0.6997, 0.6875, 2.3066], "stop": [0.7017, 0.9199, -2.3885], "tavan": 1.445, "kaput": 1.12, "kemer": 0.975, "plaka_on": [0.0, 0.32, 2.3968], "plaka_arka": [0.0, 0.7352, -2.4196]}, "samyeli": {"burun": 2.31, "kuyruk": -2.28, "hw": 0.878, "a": 1.32, "b": 1.39, "iz": 0.748, "far": [0.675, 0.6794, 2.1999], "stop": [0.676, 0.9308, -2.1799], "tavan": 1.467, "kaput": 1.13, "kemer": 0.975, "plaka_on": [0.0, 0.44, 2.3256], "plaka_arka": [0.0, 0.7698, -2.2546]}, "gundogdu": {"burun": 2.05, "kuyruk": -2.22, "hw": 0.843, "a": 1.21, "b": 1.34, "iz": 0.719, "far": [0.6484, 0.6869, 1.9577], "stop": [0.6493, 0.8861, -2.1211], "tavan": 1.537, "kaput": 1.13, "kemer": 0.975, "plaka_on": [0.0, 0.44, 2.0656], "plaka_arka": [0.0, 0.7674, -2.1947]}, "kasirga": {"burun": 2.3, "kuyruk": -2.39, "hw": 0.903, "a": 1.32, "b": 1.41, "iz": 0.772, "far": [0.6895, 0.697, 2.2179], "stop": [0.6916, 1.011, -2.3289], "tavan": 1.425, "kaput": 1.12, "kemer": 0.975, "plaka_on": [0.0, 0.32, 2.3068], "plaka_arka": [0.0, 0.7358, -2.3597]}, "yildirim": {"burun": 2.22, "kuyruk": -2.13, "hw": 0.923, "a": 1.3, "b": 1.41, "iz": 0.788, "far": [0.6836, 0.7873, 2.1349], "stop": [0.748, 0.9798, -2.0194], "tavan": 1.642, "kaput": 1.2, "kemer": 1.051, "plaka_on": [0.0, 0.47, 2.2358], "plaka_arka": [0.0, 0.7953, -2.1134], "ws": 1.12}});
+Object.assign(MODEL.arabalar, {
+    imbat: { ad: 'İmbat', tip: 'Derli toplu aile sedanı', m: 1190, Iz: 1700, a: 1.25, b: 1.36, h: .51, T: 270, awd: 1, mu: .78, mr: .85, hp: 95, puan: 0 },
+    atmaca: { ad: 'Atmaca', tip: 'Uzun, ağırbaşlı makam sedanı', m: 1480, Iz: 2250, a: 1.39, b: 1.46, h: .5, T: 380, awd: 1, mu: .79, mr: .88, hp: 190, puan: 0, L: 2.4, W: .93 },
+    samyeli: { ad: 'Samyeli', tip: 'Krom çizgili konfor sedanı', m: 1350, Iz: 1950, a: 1.32, b: 1.39, h: .5, T: 320, awd: 1, mu: .78, mr: .86, hp: 140, puan: 0 },
+    gundogdu: { ad: 'Gündoğdu', tip: 'Emektar aile sedanı', m: 1160, Iz: 1620, a: 1.21, b: 1.34, h: .54, T: 245, awd: 1, mu: .77, mr: .84, hp: 90, puan: 0 },
+    kasirga: { ad: 'Kasırga', tip: 'Siyah tavanlı spor sedan', m: 1290, Iz: 1850, a: 1.32, b: 1.41, h: .49, T: 340, awd: 1, mu: .79, mr: .88, hp: 160, puan: 0, L: 2.32, W: .91 },
+    yildirim: { ad: 'Yıldırım', tip: 'Elektrikli SUV', m: 1900, Iz: 2800, a: 1.3, b: 1.41, h: .58, T: 520, awd: .3, mu: .8, mr: .95, hp: 218, puan: 0, L: 2.16, W: .93 },
+});
+Object.assign(MODEL.renk, { imbat: ['#f1f3f5', '#aab0b7', '#1f3b57', '#7a1420'], atmaca: ['#5b5e63', '#15181d', '#e9ecef', '#23303d'], samyeli: ['#5a4334', '#15181d', '#aab0b7', '#f1f3f5'], gundogdu: ['#f4f5f6', '#8f979f', '#1f3a66', '#8a1519'], kasirga: ['#eef1f4', '#1c46ba', '#b3121a', '#23303d'], yildirim: ['#c4141f', '#f1f3f5', '#17a398', '#23303d'] });
+Object.assign(MODEL.plaka, { imbat: '10 İMB 10', atmaca: '10 ATM 34', samyeli: '10 SMY 41', gundogdu: '10 GND 06', kasirga: '10 KSR 35', yildirim: '10 YLD 24' });
+Object.assign(MODEL.silindir, { imbat: 4, atmaca: 4, samyeli: 4, gundogdu: 4, kasirga: 4, yildirim: 3 });
 addEventListener('load', () => setTimeout(async () => { for (const id of ['meltem', 'karayel', 'esinti', 'firtina']) await MODEL.al(id).catch(() => {}); }, 2500)); // oyun açıldıktan sonra arkada indir

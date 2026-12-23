@@ -17,6 +17,9 @@ globalThis.YUKSEK = (() => {
   if (L.sprite) L.sprite.vertexShader = L.sprite.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;', 'if (uYA.x > .5) mvPosition.xyz += viewMatrix[1].xyz * (yukH(modelMatrix[3].xz) - uYA.y);\n\tgl_Position = projectionMatrix * mvPosition;');
   return { A, B, T, H: () => 0 };
 })();
+// telefonda doku boyları küçülür; oyun geçen sefer yarıda kapandıysa daha da küçülür
+globalThis.TEL = matchMedia('(pointer:coarse)').matches || !!globalThis.TEL_DENE;
+globalThis.HAFIF = (() => { try { return TEL && localStorage.getItem('gk_acik') === '1'; } catch (e) { return false; } })();
 // ---------- küçük yardımcılar ----------
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

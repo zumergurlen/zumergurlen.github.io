@@ -129,6 +129,7 @@ const CARS = {
   poyraz: { ad: 'Poyraz', tip: 'Dört çeker kamyonet', m: 1700, Iz: 2650, a: 1.38, b: 1.5, h: .66, T: 480, awd: .32, mu: .8, hp: 240, puan: 180000, L: 2.4, W: .92 },
   ayaz: { ad: 'Ayaz', tip: 'Dört çeker ralli', m: 1290, Iz: 1720, a: 1.23, b: 1.31, h: .5, T: 395, awd: .42, mu: .82, hp: 330, puan: 250000 },
 };
+Object.assign(CARS, MODEL.arabalar);
 const GEARS = [3.35, 2.15, 1.55, 1.18, .93], FINAL = 3.9, RW = .315, IDLE = 900, RED = 7000;
 class Physics {
   constructor(spec) { this.c = spec; this.f = { h: 0, e: 0, k: 0, b: 0, g: 0, cx: 0, cz: 0 }; this.reset(0, 0, 0); }
@@ -788,7 +789,7 @@ Object.assign(BODY, {
   cig: { nose: 1.84, tail: -1.72, cowl: .98, rf: .46, rr: -1.36, deck: -1.63, roof: 1.55, hood: [[1.84, .86], [1.78, .93], [1.5, .99], [.98, 1.04]], trunk: [[-1.6, 1.05], [-1.64, 1.045], [-1.68, 1.03], [-1.72, .97]], belt: 1.03, fl: .045, hw: .83, wr: .62, ry: .84, cr: [.14, .07], yz: 'kare', hb: 1, spl: [[.06, .36], [.41, .945]] },
   // Zemheri: çift kabin kamyonet, dikey lambalar, tavanda ışık barı
   zemheri: { nose: 2.5, tail: -2.74, cowl: 1.3, rf: .62, rr: -.72, deck: -.96, roof: 1.9, hood: [[2.5, 1.08], [2.43, 1.15], [2.0, 1.2], [1.3, 1.235]], trunk: [[-.94, 1.09], [-1.4, 1.09], [-2.7, 1.09], [-2.74, 1.06]], belt: 1.235, fl: .05, hw: .93, wb: .855, wr: .7, ry: .88, cr: [.12, .06], yz: 'dik', cift: 1, lift: .16, ws: 1.17, by: .1, spl: [[.06, .47], [.51, .945]] },
-}); BODY.taksi = { ...BODY.doruk, taxi: 1 };
+}); BODY.taksi = { ...BODY.doruk, taxi: 1 }; MODEL.govdeler(BODY);
 const curve = (pts, x) => { if (pts[0][0] > pts[pts.length - 1][0]) pts = [...pts].reverse(); if (x <= pts[0][0]) return pts[0][1]; for (let i = 0; i < pts.length - 1; i++) if (x <= pts[i + 1][0]) { const t = (x - pts[i][0]) / (pts[i + 1][0] - pts[i][0]); return lerp(pts[i][1], pts[i + 1][1], t * t * (3 - 2 * t) * .4 + t * .6); } return pts[pts.length - 1][1]; };
 // parametrik yama: f(u,v) -> [x,y,z]
 function gridGeo(f, nu, nv, flip) {
@@ -893,7 +894,7 @@ class CarModel {
     const cone = gridGeo((u, v) => { const a = u * TAU, r = lerp(.12, 3.1, v), z = v * 15; return [Math.cos(a) * r * 1.5, Math.sin(a) * r * .55 - z * .035, z]; }, 28, 12); this.beam = new THREE.Mesh(cone, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { k: { value: 0 } }, vertexShader: 'varying float v; varying vec3 n, e; void main(){ v = uv.y; vec4 m = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; e = -m.xyz; gl_Position = projectionMatrix * m; }', fragmentShader: 'varying float v; varying vec3 n, e; uniform float k; void main(){ float f = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(vec3(1., .92, .78) * k * f * f * pow(1. - v, 1.7) * smoothstep(0., .05, v), 1.); }' })); this.beam.position.set(0, hy, zf); this.body.add(this.beam);
     const flat = (col, w, l, z, blend) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: gt, color: col, transparent: true, depthWrite: false, blending: blend, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, fog: false })); o.position.set(0, .05, z); o.renderOrder = 3; this.g.add(o); return o; };
     this.redGlow = flat(0xff1a08, 3.6, 3.2, B.tail - .45, THREE.AdditiveBlending); this.ao = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 5.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: Tex.text(64, 128, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const ex = Math.abs(x / 63 - .5) * 2, ey = Math.abs(y / 127 - .5) * 2, i = (y * w + x) * 4; im.data[i] = 16; im.data[i + 1] = 24; im.data[i + 2] = 40; im.data[i + 3] = 255 * .62 * smooth(1, .45, ex) * smooth(1, .72, ey); } g.putImageData(im, 0, 0); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false })); this.ao.position.set(0, .035, (B.nose + B.tail) / 2); this.ao.scale.z = (B.nose - B.tail) / 4.45; this.ao.renderOrder = 2; this.g.add(this.ao);
-    this.p = 0; this.ro = 0; this.vp = 0; this.vr = 0; this.y = 0;
+    this.p = 0; this.ro = 0; this.vp = 0; this.vr = 0; this.y = 0; if (MODEL.var(id)) MODEL.giydir(this, id);
   }
   // yeni dört arabanın önü ve arkası
   yuz(B, o) {
@@ -1229,7 +1230,7 @@ class Skor {
 const $ = id => document.getElementById(id), fmt = n => Math.round(n).toLocaleString('tr-TR');
 const YERLER = ['Kardüzü', 'Ayazgeçidi', 'Buzlugedik', 'Zemheri', 'Akyamaç', 'Tipibaşı', 'Soğukoluk', 'Kırağı', 'Buzdere', 'Karakış', 'Kurtini', 'Dondurmaz', 'Çatalçam', 'Sisli Bel', 'Poyrazlı', 'Son Durak'];
 const RENK = { doruk: ['#838a92', '#f1f3f5', '#1f3b57', '#7a1420'], taksi: ['#f5b700', '#17a398', '#e9ecef', '#20242a'], dolmus: ['#eceff1', '#f2d14b', '#9fd0e8', '#bcd6a0'], poyraz: ['#2f5d4a', '#b5551d', '#d8d2c0', '#2b2f36'], boran: ['#b3121a', '#e9ecef', '#14532d', '#1c2026'], tipi: ['#1c46ba', '#c9ced4', '#5b1a8a', '#101318'], ayaz: ['#f0b400', '#d9480f', '#eef1f4', '#0e7490'], kiragi: ['#8fb3c9', '#f1f3f5', '#5c2434', '#23303d'], lodos: ['#c2410c', '#d5d9de', '#17324d', '#15181c'], cig: ['#0f8a5f', '#e23b2e', '#f2c230', '#2456a6'], zemheri: ['#5b6b3a', '#d9dde1', '#7c1d1d', '#22262b'] };
-const CYL = { boran: 4, doruk: 4, taksi: 4, tipi: 6, dolmus: 4, poyraz: 6, ayaz: 5, kiragi: 'dizel', lodos: 4, cig: 3, zemheri: 4 }, ENVK = [1, .95, 1, .75, .85, 1];
+const CYL = { boran: 4, doruk: 4, taksi: 4, tipi: 6, dolmus: 4, poyraz: 6, ayaz: 5, kiragi: 'dizel', lodos: 4, cig: 3, zemheri: 4 }, ENVK = [1, .95, 1, .75, .85, 1]; MODEL.ekle({ RENK, PLAKA, CYL, SKOR_ARABA });
 const KEY = 'yanla1', save = Object.assign({ best: 0, dist: 0, total: 0, car: 'boran', col: { boran: 0, tipi: 0, ayaz: 0 }, snd: 1, assist: 1, cam: 0, seen: 0, ctl: 'tilt', hs: 1, off: 0, yan: 1 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 save.col = Object.assign(Object.fromEntries(Object.keys(CARS).map(k => [k, 0])), save.col); save.rec = save.rec || { dag: { p: save.best || 0, d: save.dist || 0 } }; if (!HARITA[save.map]) save.map = 'dag'; if (!CARS[save.car]) save.car = 'boran';
 const BOYA = ['#b3121a', '#7a1420', '#d9480f', '#f0b400', '#f2d14b', '#1f7a3d', '#2f5d4a', '#17a398', '#1c46ba', '#1f3b57', '#5b1a8a', '#d6457f', '#f1f3f5', '#aab0b7', '#5b636c', '#15181d'];

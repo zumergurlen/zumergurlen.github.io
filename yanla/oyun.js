@@ -106,10 +106,10 @@ class Road {
 // ---------- haritalar ----------
 // half: yolun yarı genişliği · bh/bw: kenardaki kar yığını · mu: tutuş çarpanı · R: viraj yarıçapı aralığı · dn: dönüş açısı aralığı
 const HARITA = {
-  dag: { ad: 'Dağ Geçidi', half: 5.7, bh: 1.05, bw: 1.7, bn: .95, mu: 1, R: [74, 112], dn: [28, 62], st: [8, 46], eg: 1, hava: [0, 2, 3, 1], ts: 1, tree: 1, rail: .42, stake: 1, chev: 1, pole: 1, cabin: .2, zemin: 'dag', uv: [14, 28] },
-  mahalle: { ad: 'Karlı Mahalle', half: 5.4, bh: .42, bw: .8, bn: .5, mu: 1.04, R: [40, 62], dn: [34, 74], st: [34, 92], eg: .8, hava: [4, 3, 1, 0], ts: 1.22, tree: .1, rail: 0, stake: 0, chev: 1, pole: 0, cabin: 0, zemin: 'cadde', uv: [14, 28] },
-  gol: { ad: 'Donmuş Göl', half: 15, bh: .9, bw: 2.2, bn: 1.1, mu: .74, R: [62, 100], dn: [40, 80], st: [6, 40], eg: 0, hava: [2, 3, 1, 0], ts: 1.14, tree: 1, rail: 0, stake: 0, chev: 0, pole: 0, cabin: .3, zemin: 'buz', uv: [24, 24], duba: 1 },
-  peri: { ad: 'Peri Bacaları', half: 6.2, bh: .8, bw: 1.9, bn: .8, mu: 1, R: [58, 98], dn: [30, 72], st: [8, 40], eg: 1.15, hava: [5, 0, 2, 3], ts: 1.08, tree: .06, rail: .12, stake: 1, chev: 1, pole: 0, cabin: 0, zemin: 'toprak', uv: [14, 28], rock: 1, balon: 1 },
+  dag: { ad: 'Dağ Geçidi', half: 8.2, bh: 1.05, bw: 1.7, bn: .95, mu: 1, R: [74, 112], dn: [28, 62], st: [8, 46], eg: 1, hava: [0, 2, 3, 1], ts: 1, tree: 1, rail: .42, stake: 1, chev: 1, pole: 1, cabin: .2, zemin: 'dag', uv: [14, 28] },
+  mahalle: { ad: 'Karlı Mahalle', half: 7.8, bh: .42, bw: .8, bn: .5, mu: 1.04, R: [40, 62], dn: [34, 74], st: [34, 92], eg: .8, hava: [4, 3, 1, 0], ts: 1.22, tree: .1, rail: 0, stake: 0, chev: 1, pole: 0, cabin: 0, zemin: 'cadde', uv: [14, 28] },
+  gol: { ad: 'Donmuş Göl', half: 18, bh: .9, bw: 2.2, bn: 1.1, mu: .74, R: [62, 100], dn: [40, 80], st: [6, 40], eg: 0, hava: [2, 3, 1, 0], ts: 1.14, tree: 1, rail: 0, stake: 0, chev: 0, pole: 0, cabin: .3, zemin: 'buz', uv: [24, 24], duba: 1 },
+  peri: { ad: 'Peri Bacaları', half: 8.6, bh: .8, bw: 1.9, bn: .8, mu: 1, R: [58, 98], dn: [30, 72], st: [8, 40], eg: 1.15, hava: [5, 0, 2, 3], ts: 1.08, tree: .06, rail: .12, stake: 1, chev: 1, pole: 0, cabin: 0, zemin: 'toprak', uv: [14, 28], rock: 1, balon: 1 },
 };
 let MAP = HARITA.dag, DW = 0;
 function setMap(id) { MAP = HARITA[id]; HALF = MAP.half; WALL = HALF + .3; RIB = HALF + 5.3; DW = HALF - 5.7; MU = MAP.mu; }
@@ -558,7 +558,7 @@ class World {
         for (let k = 0; k < n; k++, v++) { const e = es[k] * sg, A = pos(p, e); P.setXYZ(v, ...A);
           const L = pos(p, e - .3), Q = pos(p, e + .3), B = pos(pa, e), F = pos(pb, e), ax = Q[0] - L[0], ay = Q[1] - L[1], az = Q[2] - L[2], bx = F[0] - B[0], by = F[1] - B[1], bz = F[2] - B[2];
           let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; const l = 1 / Math.hypot(nx, ny, nz) * (ny < 0 ? -1 : 1); N.setXYZ(v, nx * l, ny * l, nz * l);
-          tex ? T.setXY(v, .5 - e / MAP.uv[0], p.s / MAP.uv[1]) : T.setXY(v, e / 3, p.s / 3); } }
+          tex ? T.setXY(v, .5 - (MAP.uv[0] === 14 && Math.abs(e) > 4.4 ? Math.sign(e) * (4.4 + (Math.abs(e) - 4.4) * 2.5 / (HALF - 4.4)) : e) / MAP.uv[0], p.s / MAP.uv[1]) : T.setXY(v, e / 3, p.s / 3); } }
       P.needsUpdate = N.needsUpdate = T.needsUpdate = true; g.computeBoundingSphere(); m.visible = true; };
     Pn(o.road, this.E1, 1, true); Pn(o.l, this.E2, 1); Pn(o.r, this.E2, -1); this.fillRail(o.rail, ci); o.ci = ci;
   }

@@ -41,6 +41,7 @@ body{font:600 16px/1.3 Overpass,"Helvetica Neue",Arial,sans-serif;color:var(--w)
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd400;outline-offset:3px}
 [hidden]{display:none!important}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}
 #app.r90{--t:env(safe-area-inset-right,0px);--bt:env(safe-area-inset-left,0px);--l:env(safe-area-inset-top,0px);--rt:env(safe-area-inset-bottom,0px)}
 #app.r270{--t:env(safe-area-inset-left,0px);--bt:env(safe-area-inset-right,0px);--l:env(safe-area-inset-bottom,0px);--rt:env(safe-area-inset-top,0px)}
@@ -59,12 +60,14 @@ button:focus-visible{outline:3px solid #ffd400;outline-offset:3px}
 <script>
 // Ekran yerleşimi: "yan tut" açıksa dik duran ekranda oyunu 90 derece çevirir
 const EKRAN = { rot: 0, W: 0, H: 0, yan: true, yon: 90 };
+// ana ekrandan açılan iPhone sayfası ilk anda durum çubuğu kadar kısa yükseklik bildirir; gerçek boy kullanılır
+function tamBoy() { const h = innerHeight; if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) return h; const dik = innerWidth < h, S = dik ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), f = S - h; return f > 0 && f < 110 ? S : h; }
 function yerlestir() {
-  const w = innerWidth, h = innerHeight, a = document.getElementById('app'), E = EKRAN, z = E.yan && h > w && Math.min(w, h) < 700; E.rot = z ? E.yon : 0; E.W = z ? h : w; E.H = z ? w : h;
+  const w = innerWidth, h = tamBoy(), a = document.getElementById('app'), E = EKRAN, z = E.yan && h > w && Math.min(w, h) < 700; E.rot = z ? E.yon : 0; E.W = z ? h : w; E.H = z ? w : h;
   a.style.width = E.W + 'px'; a.style.height = E.H + 'px'; a.style.transform = !z ? '' : E.rot === 90 ? `translateX(${w}px) rotate(90deg)` : `translateY(${h}px) rotate(-90deg)`;
   a.className = (E.W > E.H && E.H <= 560 ? 'L ' : '') + (z ? 'r' + E.rot : '');
 }
-const ekranX = e => EKRAN.rot === 90 ? e.clientY : EKRAN.rot === 270 ? innerHeight - e.clientY : e.clientX; // dokunuşun oyun içindeki yatay yeri
+const ekranX = e => EKRAN.rot === 90 ? e.clientY : EKRAN.rot === 270 ? tamBoy() - e.clientY : e.clientX; // dokunuşun oyun içindeki yatay yeri
 try { EKRAN.yan = (JSON.parse(localStorage.getItem('yanla1')) || {}).yan !== 0; } catch (e) {}
 yerlestir();
 </script>
@@ -323,7 +326,7 @@ body.sr:is([data-s=menu],[data-s=over]) #sir{opacity:1;visibility:visible}
 <script src="cevre.js?v=d54816b9"></script>
 <script src="carsi.js?v=20f31585"></script>
 <script src="oyun.js?v=720a5ed3"></script>
-<script src="gonen.js?v=cdbb11bb"></script>
+<script src="gonen.js?v=8cd6cae4"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

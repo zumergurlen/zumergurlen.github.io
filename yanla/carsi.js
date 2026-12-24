@@ -2,7 +2,7 @@
 // index.html'de cevre.js'ten SONRA, gonen.js'ten ÖNCE yüklenir. Dosyalar inmezse oyun eski çizimleriyle devam eder.
 const CARSI = {
   yol: 'modeller/carsi/', G: {}, tam: false,
-  DOSYA: ['anit', 'meydan', 'carsi_camii', 'komagene', 'ozenc', 'first_crack', 'cheetah', 'vegas', 'moonlight', 'cop', 'trafik'],
+  DOSYA: ['anit', 'meydan', 'carsi_camii', 'komagene', 'ozenc', 'first_crack', 'cheetah', 'vegas', 'moonlight', 'cop', 'trafik', 'trafik_uzak'],
   // haritadaki dükkân adı -> model
   DUK: { 'Özenç Yöresel Şarküteri': 'ozenc', 'First Crack Coffee House': 'first_crack', 'Cheetah Lounge': 'cheetah', 'Vegas Cafe': 'vegas', 'Arkadaş Emlak': 'komagene', 'Moonlight Cafe': 'moonlight' },
   // oturma yerleri: [x, y, z, yön, masa x, masa z] (modelin kendi ekseninde)
@@ -40,7 +40,7 @@ const CARSI = {
       this.oturan = [...oturan, ...(this.oturan || [])];
     });
     // trafikteki arabalar: yakındaki gövde yeni, uzaktaki sade hâl oyunun kendisinin
-    sar('aracYap', (e, [id]) => { const r = e(), g = C.G['tr_' + id]; if (g) { r.P.dispose?.(); r.R.dispose?.(); r.P = g.p; r.R = g.d; } return r; });
+    sar('aracYap', (e, [id]) => { const r = e(), g = C.G['tr_' + id]; if (g) { r.P.dispose?.(); r.R.dispose?.(); r.P = g.p; r.R = g.d; const u = C.G['tr_' + id + '_uzak']; if (u) { r.U.dispose?.(); r.U = u.d; } } return r; });
     // çöp takımı: trafikteki kamyon çöp kamyonu olur, bazı lambaların yanına dört tekerlekli konteyner konur
     sar('buyukArac', (e, [tip]) => { const r = e(); if (tip === 'kam' && C.G.kamyon) r.G = C.G.kamyon.t; return r; });
     sar('ufak', function (e) { const r = e(); if (C.G.konteyner) this.konI = this.inst(C.G.konteyner.t, this.W.mVC, 8); return r; });
@@ -62,7 +62,7 @@ const CARSI = {
     sar('haritaCiz', function (e) { if (this.kule && C.G.saat_kulesi) { this.kule.visible = false; const k = this.kule.position; C.koy(this, 'saat_kulesi', k.x, k.z, .4, -.14); } const r = e(), ic = (o, on) => (this.kapali || []).some(([x, z, a, w, d, E = 0]) => { const X = o.x - x, Z = o.z - z, s = Math.sin(a), c = Math.cos(a), v = X * s + Z * c; return Math.abs(X * c - Z * s) < w && v > -d && v < d + (on ? E : 0); }); for (const c of this.cz.values()) for (const k in c) if (Array.isArray(c[k])) c[k] = c[k].filter(o => !ic(o, k === 'a' || k === 'm')); this.cl = (this.cl || []).filter(o => !ic(o, 1)); return r; });
     // yakında ayrıntılı, uzakta hafif model
     sar('yerlestir', function (e, a) { const r = e(), N = [80, 68, 54, 42][window.oyun?.q || 0]; for (const q of this.crs || []) { const y = Math.hypot(q.x - a[0], q.z - a[1]) < N + q.R; if (q.yk.visible !== y) { q.yk.visible = y; q.uz.visible = !y; } }
-      const I = this.konI, L = this.lamba; if (I && L) { const M = C._m || (C._m = new THREE.Matrix4()), Y = C._y || (C._y = new THREE.Matrix4().makeTranslation(2.1, .02, -.35)); let n = 0; for (let i = 0; i < L.count && n < 8; i++) { L.getMatrixAt(i, M); const x = M.elements[12], z = M.elements[14]; if (Math.abs(Math.round(x * 1.7) * 5 + Math.round(z * 2.9) * 11) % 6 !== 3 || Math.hypot(x - a[0], z - a[1]) > 75) continue; I.setMatrixAt(n++, M.multiply(Y)); } I.count = n; I.instanceMatrix.needsUpdate = true; } return r; });
+      const I = this.konI, L = this.lamba; if (I && L) { const M = C._m || (C._m = new THREE.Matrix4()), Y = C._y || (C._y = new THREE.Matrix4().makeTranslation(2.1, .02, -.35)); const U = window.oyun?.q > 0 ? 45 : 75, E = U < 75 ? 4 : 8; let n = 0; for (let i = 0; i < L.count && n < E; i++) { L.getMatrixAt(i, M); const x = M.elements[12], z = M.elements[14]; if (Math.abs(Math.round(x * 1.7) * 5 + Math.round(z * 2.9) * 11) % 6 !== 3 || Math.hypot(x - a[0], z - a[1]) > U) continue; I.setMatrixAt(n++, M.multiply(Y)); } I.count = n; I.instanceMatrix.needsUpdate = true; } return r; });
   },
   // meydan yerleşimi: [model, x, z, yön]
   MEYDAN: [['anit', 84, 645, Math.PI / 2], ['tarh', 89.9, 634, 0], ['tarh', 89.9, 656.4, 0], ['palmiye', 90, 631.5, 0], ['palmiye2', 89.6, 652.5, 1], ['palmiye', 90.4, 660.5, 2], ['ekran', 74, 643, Math.PI / 2], ['meydan_tasi', 91, 624.4, 1.4], ['cok_kollu_lamba', 80.5, 640.2, 0], ['cok_kollu_lamba', 80.5, 649.8, 0], ['bank', 80, 636.6, Math.PI / 2], ['bank', 80, 653.4, Math.PI / 2], ['cay_bahcesi', 74, 628, -.35], ['cim_yuva', 81.6, 661.5, Math.PI / 2], ['donusum', 81.4, 623.4, 1.2]],

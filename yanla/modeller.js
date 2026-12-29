@@ -79,7 +79,7 @@ MODEL.olcu.seher = { czy: 1, burun: 2.25, kuyruk: -2.31, hw: .893, a: 1.31, b: 1
 MODEL.arabalar.seher = { ...MODEL.arabalar.meltem, ad: 'Seher', tip: 'Yeni kasa aile sedanı', a: 1.31, b: 1.326, L: 2.31, W: .893 };
 MODEL.renk.seher = ['#f4f5f7', '#181b22', '#a9aeb5', '#89222d']; MODEL.plaka.seher = '10 AVT 463'; MODEL.silindir.seher = 4;
 MODEL.olcu.akyel = { burun: 2.19, kuyruk: -2.204, hw: .92, a: 1.305, b: 1.38, iz: .784, ws: .325 / .315, far: [.68, .76, 1.88], stop: [.77, .885, -1.97], tavan: 1.52, kaput: 1.03, kemer: .99, plaka_on: [0, .478, 2.2], plaka_arka: [0, .45, -2.2] };
-MODEL.arabalar.akyel = { ...MODEL.arabalar.meltem, ad: 'Akyel', tip: 'Turbo beş kapı', m: 1373, Iz: 1900, a: 1.305, b: 1.38, T: 320, hp: 140, L: 2.2, W: .92 };
+MODEL.arabalar.akyel = { ...MODEL.arabalar.meltem, ad: 'Astra J Hatchback', tip: 'Opel • 10 ZG 963', m: 1373, Iz: 1900, a: 1.305, b: 1.38, T: 320, hp: 140, L: 2.2, W: .92 };
 MODEL.renk.akyel = ['#f1f3f5', '#15181d', '#8f979f', '#1f3b57']; MODEL.plaka.akyel = '10 ZG 963'; MODEL.silindir.akyel = 4;
 // Zümer'in çizdiği dizel sedan (29 Aralık 2026); amblem ve kabartma plaka yok
 MODEL.olcu.alize = { burun: 2.287, kuyruk: -2.287, hw: .905, a: 1.364, b: 1.255, iz: .783, ws: .317 / .315, far: [.65, .76, 2.113], stop: [.678, .878, -2.17], tavan: 1.51, kaput: 1.275, kemer: .944, plaka_on: [0, .485, 2.289], plaka_arka: [.013, .809, -2.242], egzoz: [.438, .249, -2.249], spoiler: { roof: 1.091, rr: -2.09 } };
@@ -156,6 +156,8 @@ MODEL.eski = ['meltem', 'karayel', 'esinti', 'firtina', 'imbat', 'atmaca', 'samy
   Object.assign(MODEL.arabalar.polo,{T:345,awd:1,Iz:1554,h:0.52}); MODEL.silindir.polo=4;
   kaydet("golf", "Golf GTI", "Clubsport Mk7 • 2016", "10 GT 716", "#88898d", "meltem", 265, 1375, 2.135, -2.135, 0.888, 1.268, 1.375, 0.764, 0.32, 1.46, 0.949, 0.934, [0.62, 0.655, 1.744], [0.607, 0.871, -1.932], [0, 0.44, 2.138], [0, 0.71, -2.067]);
   Object.assign(MODEL.arabalar.golf,{T:445,awd:1,Iz:1937,h:0.51}); MODEL.silindir.golf=4;
+  kaydet("astrasedan","Astra J Sedan","Opel • Sedan","10 AJ 013","#acb4be","alize",110,1420,2.328,-2.328,.902,1.405,1.258,.779,.324,1.494,.982,.957,[.681,.71,2.052],[.672,.88,-2.07],[0,.474,2.337],[0,.538,-2.335]);
+  MODEL.olcu.astrasedan.spoiler={roof:1.06,rr:-2.13};
   MODEL.olcu.egeahasar={a:1.37,b:1.259,iz:0.757,ws:0.301/.315};
 }
-MODEL.surum={"polo": "674b582f", "clio": "ec2b16ac", "m5": "918ee67f", "rs6": "67296ada", "golf": "6da728c5", "passat": "79abf08b", "insignia": "17147158", "focus": "faea8b61", "egeahasar": "7c30af6d", "a3": "b7276a00", "seher": "bd3b24a6", "kodiaq": "84e8bcfb", "jetta": "cf2657a8"};
+MODEL.surum={"astrasedan":"40c76901","polo": "674b582f", "clio": "ec2b16ac", "m5": "918ee67f", "rs6": "67296ada", "golf": "6da728c5", "passat": "79abf08b", "insignia": "17147158", "focus": "faea8b61", "egeahasar": "7c30af6d", "a3": "b7276a00", "seher": "bd3b24a6", "kodiaq": "84e8bcfb", "jetta": "cf2657a8"};

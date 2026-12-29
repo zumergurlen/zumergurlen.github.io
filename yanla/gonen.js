@@ -4044,6 +4044,13 @@ if (ARZ.on) {
   { const P = ARZ.nok(), b = ['Arazi Parkuru', P[3][0], P[3][1], Math.atan2(P[4][0] - P[3][0], P[4][1] - P[3][1])]; YERLER2.push(b); const is = $('isin'); if (is) { const d = document.createElement('button'); d.type = 'button'; d.textContent = b[0]; d.addEventListener('click', () => window.oyun.isinla(b)); is.insertBefore(d, is.querySelector('button')); } }
 }
 
+// ---------- sanayide kaza yapmış beyaz araba (kendi Esinti modelimizden; arabalar/hurda_yap.py) ----------
+const HURDA = { E: 1162, N: -141.7, h: PI / 2 - .12, o: null, yuk: 0 };
+{ const e0 = Sehir.prototype.susKur; Sehir.prototype.susKur = function* () { yield* e0.call(this); yield -1; this.hurdaKur(); }; }
+Sehir.prototype.hurdaKur = function () { const H = HURDA; H.o = this.ozel(-H.E, H.N, H.h); H.yuk = 0; };
+sar(Sehir, 'yerlestir', function (e, a) { e.apply(this, a); const H = HURDA; if (!H.o) return; const d = Math.hypot(-H.E - a[0], H.N - a[1]); if (d < 75) this.engel.push({ k: 'p', x: -H.E, z: H.N, r: H.h, T: 0, c: 0 });
+  if (d > 330 || H.yuk) return; H.yuk = 1; const o = H.o; MODEL.al('hurda').then(R => { const G = R.govde, m = (c, r, q = {}) => patch(new THREE.MeshStandardMaterial({ color: c, roughness: r, side: THREE.DoubleSide, ...q }), 'plain'), M = { mPaint: m(0xe4e4df, .5), cam: m(0x0b1014, .12), mGlass: m(0x0a0c0f, .2), mDark: m(0xffffff, .85, { vertexColors: true }), mChrome: m(0x9a9da0, .35, { metalness: .6 }), mW: m(0xc9cdd0, .3), mR: m(0x7a0d0f, .4), stopcam: m(0x4a0408, .3), mA: m(0xb8601a, .4), mRev: m(0xd8d8d8, .4), mRim: m(0x8d9094, .45, { metalness: .5 }) };
+    for (const k in G) if (G[k] && M[k]) { const w = new THREE.Mesh(G[k], M[k]); w.castShadow = k === 'mPaint' || k === 'mDark'; w.receiveShadow = true; o.add(w); } }).catch(() => { H.yuk = 0; }); });
 let kay = null; try { kay = JSON.parse(localStorage.getItem(KEY))?.map; } catch (e) {} if (kay === 'gonen' && window.oyun) { if (window.oyun.state === 'load') save.map = 'gonen'; else window.oyun.haritaSec('gonen'); }
 }
 

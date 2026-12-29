@@ -14,7 +14,7 @@ const MODEL = {
   silindir: { meltem: 4, karayel: 5, esinti: 3, firtina: 4 },
   var(id) { return Object.hasOwn(this.olcu, id); },
   // yedek gövde: model inene kadar (ya da inemezse) görünen kaba araba
-  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim' || id === 'akyel' || id === 'fiesta' || id === 'palio' || id === 'cakir' || id === 'kasif' || id === 'fistik', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
+  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = ['clio','golf','polo','focus','a3','rs6','kodiaq'].includes(id) || id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim' || id === 'akyel' || id === 'fiesta' || id === 'palio' || id === 'cakir' || id === 'kasif' || id === 'fistik', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
   ekle(t) { for (const id in this.arabalar) { t.RENK[id] = this.renk[id]; t.PLAKA[id] = this.plaka[id]; t.CYL[id] = this.silindir[id]; t.SKOR_ARABA[id] = this.arabalar[id].ad; } },
   // --- glb okuyucu: her düğümün parçalarını { düğüm: { malzeme: geometri } } olarak verir
   oku(buf) {
@@ -27,7 +27,7 @@ const MODEL = {
       for (const c of N.children || []) gez(c, W); };
     for (const i of J.scenes[J.scene || 0].nodes) gez(i, new THREE.Matrix4()); return S;
   },
-  al(id) { id = id.replace(/^g_/, ''); this._s ||= {}; return this._s[id] ||= fetch(this.yol + id + '.glb').then(r => { if (!r.ok) throw new Error(id + ' modeli inmedi: ' + r.status); return r.arrayBuffer(); }).then(b => this.hazirla(this.oku(b))).catch(e => { delete this._s[id]; throw e; }); },
+  al(id) { id = id.replace(/^g_/, ''); this._s ||= {}; return this._s[id] ||= fetch(this.yol + id + '.glb' + (this.surum?.[id] ? '?v='+this.surum[id] : '')).then(r => { if (!r.ok) throw new Error(id + ' modeli inmedi: ' + r.status); return r.arrayBuffer(); }).then(b => this.hazirla(this.oku(b))).catch(e => { delete this._s[id]; throw e; }); },
   // aynı malzemeyi kullanacak parçaları tek geometride birleştir (az çizim çağrısı)
   hazirla(S) {
     const KOYU = { koyu: [.018, .019, .021], ic: [.04, .041, .046], koltuk: [.085, .087, .094], lastik: [.035, .036, .04], disk: [.3, .31, .33], kirmizi: [.55, .02, .02], deri: [.36, .155, .055], krem: [.62, .52, .38], bez: [.03, .032, .04], ten: [.55, .33, .22], sac: [.03, .02, .015], gomlek: [.75, .77, .8] }, R = {};
@@ -129,4 +129,33 @@ MODEL.eski = ['meltem', 'karayel', 'esinti', 'firtina', 'imbat', 'atmaca', 'samy
   kaydet('palio','Palio','Hasarlı hatchback','10 PL 200','#e0aa34','alize',70,1030,1.96,-1.882,.85,1.23,1.23,.742,.312,1.456,.95,.89,[.59,.62,1.87],[.67,.86,-1.76],[0,.39,1.965],[0,.72,-1.886]);
   kaydet('talisman','Talisman','Dizel sedan','10 TL 160','#374c64','alize',160,1510,2.30,-2.402,.937,1.36,1.36,.79,.328,1.43,.91,.94,[.69,.7,2.12],[.71,.855,-2.19],[0,.31,2.305],[0,.51,-2.405]);
   kaydet('fiesta','Fiesta','Zetec S • 2009','10 FS 209','#1761b1','seher',120,1080,2.061,-1.932,.86,1.25,1.25,.745,.291,1.445,.93,.9,[.62,.61,1.92],[.7,.97,-1.78],[0,.36,2.065],[0,.65,-1.936]);
+
+  MODEL.eski.push('palio');
+  kaydet("seher", "Fiat Egea", "Tipo • Sedan", "10 AVT 463", "#f4f5f7", "meltem", 105, 1235, 2.28, -2.28, 0.856, 1.379, 1.255, 0.732, 0.281, 1.48, 0.962, 0.947, [0.671, 0.685, 2.027], [0.592, 0.899, -2.091], [0, 0.39, 2.287], [0, 0.745, -2.23]);
+  MODEL.renk.seher=['#f4f5f7','#181b22','#a9aeb5','#89222d'];
+  Object.assign(MODEL.arabalar.seher,{T:275,awd:1,Iz:1984,h:0.52}); MODEL.silindir.seher=4;
+  kaydet("passat", "Passat B8", "Volkswagen", "10 PS 808", "#8c98a2", "meltem", 150, 1490, 2.385, -2.385, 0.864, 1.517, 1.282, 0.74, 0.359, 1.4, 0.91, 0.896, [0.677, 0.641, 2.117], [0.602, 0.866, -2.207], [0, 0.48, 2.39], [0, 0.71, -2.339]);
+  Object.assign(MODEL.arabalar.passat,{T:350,awd:1,Iz:2620,h:0.49}); MODEL.silindir.passat='dizel';
+  kaydet("m5", "BMW M5", "E60 • 2009", "10 BM 505", "#29539a", "meltem", 507, 1830, 2.43, -2.43, 0.909, 1.578, 1.33, 0.785, 0.344, 1.47, 0.956, 0.941, [0.748, 0.672, 2.105], [0.67, 0.849, -2.156], [0, 0.48, 2.437], [0, 0.67, -2.436]);
+  Object.assign(MODEL.arabalar.m5,{T:610,awd:0,Iz:3340,h:0.51}); MODEL.silindir.m5=10;
+  kaydet("rs6", "Audi RS6", "Avant • 2020", "10 RS 606", "#676f7d", "meltem", 600, 2075, 2.495, -2.495, 0.947, 1.538, 1.389, 0.823, 0.366, 1.48, 0.962, 0.947, [0.708, 0.675, 2.122], [0.638, 0.854, -2.287], [0, 0.42, 2.485], [0, 0.75, -2.408]);
+  Object.assign(MODEL.arabalar.rs6,{T:750,awd:.4,Iz:3992,h:0.52}); MODEL.silindir.rs6=8;
+  kaydet("kodiaq", "Škoda Kodiaq", "330 TSI • 2022", "10 SK 330", "#345d4e", "meltem", 186, 1680, 2.35, -2.35, 0.916, 1.442, 1.36, 0.792, 0.399, 1.69, 1.099, 1.082, [0.719, 0.886, 1.918], [0.803, 1.032, -1.912], [0, 0.46, 2.346], [0, 0.81, -2.32]);
+  Object.assign(MODEL.arabalar.kodiaq,{T:368,awd:1,Iz:2868,h:0.59}); MODEL.silindir.kodiaq=4;
+  kaydet("clio", "Renault Clio", "Moschino", "10 CL 410", "#b32737", "meltem", 90, 1120, 2.03, -2.03, 0.889, 1.185, 1.408, 0.765, 0.307, 1.45, 0.943, 0.928, [0.675, 0.707, 1.653], [0.699, 0.89, -1.798], [0, 0.35, 2.018], [0, 0.63, -2.029]);
+  Object.assign(MODEL.arabalar.clio,{T:240,awd:1,Iz:1427,h:0.51}); MODEL.silindir.clio=3;
+  kaydet("insignia", "Insignia", "Vauxhall • 2011", "10 IN 211", "#555d68", "meltem", 160, 1580, 2.425, -2.425, 0.926, 1.403, 1.316, 0.802, 0.343, 1.5, 0.975, 0.96, [0.648, 0.718, 2.058], [0.628, 0.919, -2.139], [0, 0.38, 2.423], [0, 0.69, -2.422]);
+  Object.assign(MODEL.arabalar.insignia,{T:360,awd:1,Iz:2872,h:0.52}); MODEL.silindir.insignia='dizel';
+  kaydet("focus", "Focus RS", "Ford • 2016", "10 FR 350", "#208bd2", "meltem", 350, 1520, 2.195, -2.195, 0.885, 1.294, 1.374, 0.761, 0.324, 1.5, 0.975, 0.96, [0.656, 0.699, 1.835], [0.693, 0.962, -1.86], [0, 0.45, 2.188], [0, 0.72, -2.075]);
+  Object.assign(MODEL.arabalar.focus,{T:525,awd:.45,Iz:2264,h:0.52}); MODEL.silindir.focus=4;
+  kaydet("a3", "Audi A3", "2.0T • 2009", "10 AU 309", "#762936", "meltem", 200, 1410, 2.145, -2.145, 0.932, 1.262, 1.382, 0.808, 0.324, 1.5, 0.975, 0.96, [0.696, 0.682, 1.793], [0.687, 0.937, -1.908], [0, 0.44, 2.152], [0, 0.77, -2.114]);
+  Object.assign(MODEL.arabalar.a3,{T:380,awd:1,Iz:2005,h:0.52}); MODEL.silindir.a3=4;
+  kaydet("jetta", "Jetta A6", "Volkswagen", "10 JT 606", "#b7bec8", "meltem", 122, 1330, 2.32, -2.32, 0.85, 1.432, 1.214, 0.726, 0.31, 1.37, 0.891, 0.877, [0.578, 0.588, 1.996], [0.576, 0.833, -2.122], [0, 0.4, 2.326], [0, 0.75, -2.217]);
+  Object.assign(MODEL.arabalar.jetta,{T:300,awd:1,Iz:2213,h:0.48}); MODEL.silindir.jetta=4;
+  kaydet("polo", "Polo GTI", "Volkswagen • 2011", "10 PO 111", "#ce3029", "meltem", 180, 1270, 1.99, -1.99, 0.828, 1.141, 1.355, 0.704, 0.298, 1.48, 0.962, 0.947, [0.536, 0.653, 1.673], [0.655, 0.82, -1.75], [0, 0.42, 1.983], [0, 0.69, -1.981]);
+  Object.assign(MODEL.arabalar.polo,{T:345,awd:1,Iz:1554,h:0.52}); MODEL.silindir.polo=4;
+  kaydet("golf", "Golf GTI", "Clubsport Mk7 • 2016", "10 GT 716", "#88898d", "meltem", 265, 1375, 2.135, -2.135, 0.888, 1.268, 1.375, 0.764, 0.32, 1.46, 0.949, 0.934, [0.62, 0.655, 1.744], [0.607, 0.871, -1.932], [0, 0.44, 2.138], [0, 0.71, -2.067]);
+  Object.assign(MODEL.arabalar.golf,{T:445,awd:1,Iz:1937,h:0.51}); MODEL.silindir.golf=4;
+  MODEL.olcu.egeahasar={a:1.37,b:1.259,iz:0.757,ws:0.301/.315};
 }
+MODEL.surum={"polo": "674b582f", "clio": "ec2b16ac", "m5": "918ee67f", "rs6": "67296ada", "golf": "6da728c5", "passat": "79abf08b", "insignia": "17147158", "focus": "faea8b61", "egeahasar": "7c30af6d", "a3": "b7276a00", "seher": "bf4966e2", "kodiaq": "84e8bcfb", "jetta": "cf2657a8"};

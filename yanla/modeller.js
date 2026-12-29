@@ -131,7 +131,7 @@ MODEL.eski = ['meltem', 'karayel', 'esinti', 'firtina', 'imbat', 'atmaca', 'samy
   kaydet('fiesta','Fiesta','Zetec S • 2009','10 FS 209','#1761b1','seher',120,1080,2.061,-1.932,.86,1.25,1.25,.745,.291,1.445,.93,.9,[.62,.61,1.92],[.7,.97,-1.78],[0,.36,2.065],[0,.65,-1.936]);
 
   MODEL.eski.push('palio');
-  kaydet("seher", "Fiat Egea", "Tipo • Sedan", "10 AVT 463", "#f4f5f7", "meltem", 105, 1235, 2.28, -2.28, 0.856, 1.379, 1.255, 0.732, 0.281, 1.48, 0.962, 0.947, [0.671, 0.685, 2.027], [0.592, 0.899, -2.091], [0, 0.39, 2.287], [0, 0.745, -2.23]);
+  kaydet("seher","Fiat Egea","Sedan • AVT 463","10 AVT 463","#f4f5f7","meltem",105,1235,2.25,-2.31,.893,1.31,1.326,.774,.315,1.494,.985,.978,[.667,.688,2.13],[.749,.809,-2.13],[0,.412,2.248],[0,.746,-2.258]);
   MODEL.renk.seher=['#f4f5f7','#181b22','#a9aeb5','#89222d'];
   Object.assign(MODEL.arabalar.seher,{T:275,awd:1,Iz:1984,h:0.52}); MODEL.silindir.seher=4;
   kaydet("passat", "Passat B8", "Volkswagen", "10 PS 808", "#8c98a2", "meltem", 150, 1490, 2.385, -2.385, 0.864, 1.517, 1.282, 0.74, 0.359, 1.4, 0.91, 0.896, [0.677, 0.641, 2.117], [0.602, 0.866, -2.207], [0, 0.48, 2.39], [0, 0.71, -2.339]);
@@ -158,4 +158,4 @@ MODEL.eski = ['meltem', 'karayel', 'esinti', 'firtina', 'imbat', 'atmaca', 'samy
   Object.assign(MODEL.arabalar.golf,{T:445,awd:1,Iz:1937,h:0.51}); MODEL.silindir.golf=4;
   MODEL.olcu.egeahasar={a:1.37,b:1.259,iz:0.757,ws:0.301/.315};
 }
-MODEL.surum={"polo": "674b582f", "clio": "ec2b16ac", "m5": "918ee67f", "rs6": "67296ada", "golf": "6da728c5", "passat": "79abf08b", "insignia": "17147158", "focus": "faea8b61", "egeahasar": "7c30af6d", "a3": "b7276a00", "seher": "bf4966e2", "kodiaq": "84e8bcfb", "jetta": "cf2657a8"};
+MODEL.surum={"polo": "674b582f", "clio": "ec2b16ac", "m5": "918ee67f", "rs6": "67296ada", "golf": "6da728c5", "passat": "79abf08b", "insignia": "17147158", "focus": "faea8b61", "egeahasar": "7c30af6d", "a3": "b7276a00", "seher": "bd3b24a6", "kodiaq": "84e8bcfb", "jetta": "cf2657a8"};

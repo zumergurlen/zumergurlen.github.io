@@ -14,7 +14,7 @@ const MODEL = {
   silindir: { meltem: 4, karayel: 5, esinti: 3, firtina: 4 },
   var(id) { return Object.hasOwn(this.olcu, id); },
   // yedek gövde: model inene kadar (ya da inemezse) görünen kaba araba
-  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim' || id === 'akyel' || id === 'cakir' || id === 'kasif' || id === 'fistik', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
+  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim' || id === 'akyel' || id === 'fiesta' || id === 'palio' || id === 'cakir' || id === 'kasif' || id === 'fistik', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
   ekle(t) { for (const id in this.arabalar) { t.RENK[id] = this.renk[id]; t.PLAKA[id] = this.plaka[id]; t.CYL[id] = this.silindir[id]; t.SKOR_ARABA[id] = this.arabalar[id].ad; } },
   // --- glb okuyucu: her düğümün parçalarını { düğüm: { malzeme: geometri } } olarak verir
   oku(buf) {
@@ -116,3 +116,17 @@ MODEL.arabalar.ejder = {"ad": "Ejder", "tip": "Kanatlı süper spor", "m": 1420,
 MODEL.renk.ejder = ["#f0b400", "#b3121a", "#17a398", "#15181d"]; MODEL.plaka.ejder = '10 EJD 10'; MODEL.silindir.ejder = 8;
 // oyundan kalkan eski arabalar: kayıtlardaki sıra bozulmasın diye adları listede durur, seçilemezler
 MODEL.eski = ['meltem', 'karayel', 'esinti', 'firtina', 'imbat', 'atmaca', 'samyeli', 'gundogdu', 'kasirga', 'yildirim', 'yakamoz', 'kivilcim', 'kumru', 'boran', 'tipi', 'ayaz', 'doruk', 'taksi', 'dolmus', 'poyraz', 'kiragi', 'lodos', 'cig', 'zemheri'];
+
+// Gazla Kanka • araç ölçüleri ve oyun dengesi için yaklaşık değerler
+{
+  function kaydet(id,ad,tip,plaka,renk,temel,hp,m,burun,kuyruk,hw,a,b,iz,r,tavan,kaput,kemer,far,stop,on,arka) {
+    MODEL.olcu[id]={czy:1,burun,kuyruk,hw,a,b,iz,ws:r/.315,tavan,kaput,kemer,far,stop,plaka_on:on,plaka_arka:arka};
+    MODEL.arabalar[id]={...MODEL.arabalar[temel],ad,tip,hp,m,a,b,L:Math.max(burun,-kuyruk),W:hw,puan:0};
+    MODEL.renk[id]=[renk,'#f1f3f5','#23272e','#952b32'];
+    MODEL.plaka[id]=plaka;
+    MODEL.silindir[id]=id==='fiesta'?4:'dizel';
+  }
+  kaydet('palio','Palio','Hasarlı hatchback','10 PL 200','#e0aa34','alize',70,1030,1.96,-1.882,.85,1.23,1.23,.742,.312,1.456,.95,.89,[.59,.62,1.87],[.67,.86,-1.76],[0,.39,1.965],[0,.72,-1.886]);
+  kaydet('talisman','Talisman','Dizel sedan','10 TL 160','#374c64','alize',160,1510,2.30,-2.402,.937,1.36,1.36,.79,.328,1.43,.91,.94,[.69,.7,2.12],[.71,.855,-2.19],[0,.31,2.305],[0,.51,-2.405]);
+  kaydet('fiesta','Fiesta','Zetec S • 2009','10 FS 209','#1761b1','seher',120,1080,2.061,-1.932,.86,1.25,1.25,.745,.291,1.445,.93,.9,[.62,.61,1.92],[.7,.97,-1.78],[0,.36,2.065],[0,.65,-1.936]);
+}

@@ -41,6 +41,8 @@ const MODEL = {
       const X = car.mX = { cam: patch(new THREE.MeshStandardMaterial({ color: 0x070a0e, metalness: .1, roughness: .05, transparent: true, opacity: .8 }), 'plain'), farcam: patch(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: .04, transparent: true, opacity: .1, depthWrite: false }), 'plain'), stopcam: patch(new THREE.MeshStandardMaterial({ color: 0x4a0408, roughness: .1 }), 'plain') };
       const plk = []; for (const m of car.body.children) { if (!m.isMesh || m === car.beam) continue; if (m.material.map && m.geometry.parameters?.width === .5) { plk.push(m); continue; } m.visible = false; }
       const tak = (P, S, don) => { for (const k in S) if (S[k]) { const m = new THREE.Mesh(S[k], X[k] || car[k]); m.castShadow = k === 'mPaint' || (don && k === 'mDark'); m.receiveShadow = !X[k]; if (k === 'cam') m.renderOrder = 1; if (k === 'farcam') m.renderOrder = 2; m.userData.model = 1; P.add(m); } }; tak(car.body, R.govde);
+      // panel aralıkları ve gövde kıvrımları: açık renkte (beyaz) çizgiler kaybolmasın
+      if (R.govde.mPaint && !o.czy && !o.ic && !globalThis.GK_SADE) { R.cz ||= new THREE.EdgesGeometry(R.govde.mPaint, 34); const l = new THREE.LineSegments(R.cz, MODEL.czM ||= new THREE.LineBasicMaterial({ color: 0x23282e, transparent: true, opacity: .5, depthWrite: false })); l.userData.model = 1; l.renderOrder = 1; car.body.add(l); car.czg = l; }
       for (const p of plk) { const q = p.rotation.y ? o.plaka_arka : o.plaka_on; p.position.set(q[0], q[1], q[2] + (p.rotation.y ? -.003 : .003)); p.scale.set(1.03, .95, 1); }
       for (const w of car.wheels) { for (const m of w.sp.children) m.visible = false; w.st.scale.set(1, 1, 1); w.st.position.x = w.s * o.iz; tak(w.sp, R.don, 1); tak(w.st, R.kaliper); }
       if (o.egzoz) car.exh = [...o.egzoz]; if (o.spoiler) car.aY = { ...o.spoiler };
@@ -71,18 +73,18 @@ addEventListener('load', () => setTimeout(async () => { for (const id of ['seher
 // Zümer'in çizdiği dört çeker pikap (29 Aralık 2026); amblemi yok, yeni araba hep listenin sonuna eklenir
 MODEL.olcu.tayfun = { burun: 2.626, kuyruk: -2.626, hw: .977, a: 1.728, b: 1.361, iz: .8285, ws: .380 / .315, far: [.662, .921, 2.435], stop: [.82, .957, -2.517], tavan: 1.801, kaput: 1.405, kemer: 1.178, plaka_on: [0, .633, 2.63], plaka_arka: [0, .576, -2.626], egzoz: [-.57, .32, -2.6], spoiler: { roof: 1.249, rr: -2.42 } };
 MODEL.arabalar.tayfun = { ad: 'Tayfun', tip: 'Dört çeker dizel pikap', m: 1970, Iz: 3410, a: 1.728, b: 1.361, h: .69, T: 435, awd: .4, mu: .84, mr: .96, hp: 163, puan: 0, L: 2.63, W: .99 };
-MODEL.renk.tayfun = ['#64798d', '#e1e4e7', '#202328', '#ae321a']; MODEL.plaka.tayfun = '10 TYF 10'; MODEL.silindir.tayfun = 'dizel';
+MODEL.renk.tayfun = ['#64798d', '#e1e4e7', '#202328', '#ae321a']; MODEL.plaka.tayfun = '10 AJT 309'; MODEL.silindir.tayfun = 'dizel';
 // Zümer'in çizdiği sedan ve beş kapı (29 Aralık 2026); amblem ve marka yazısı yok
-MODEL.olcu.seher = { burun: 2.25, kuyruk: -2.31, hw: .893, a: 1.31, b: 1.326, iz: .774, far: [.667, .688, 2.13], stop: [.749, .809, -2.13], tavan: 1.494, kaput: .985, kemer: .978, plaka_on: [0, .412, 2.248], plaka_arka: [0, .746, -2.258], ws: 1 };
+MODEL.olcu.seher = { czy: 1, burun: 2.25, kuyruk: -2.31, hw: .893, a: 1.31, b: 1.326, iz: .774, far: [.667, .688, 2.13], stop: [.749, .809, -2.13], tavan: 1.494, kaput: .985, kemer: .978, plaka_on: [0, .412, 2.248], plaka_arka: [0, .746, -2.258], ws: 1 };
 MODEL.arabalar.seher = { ...MODEL.arabalar.meltem, ad: 'Seher', tip: 'Yeni kasa aile sedanı', a: 1.31, b: 1.326, L: 2.31, W: .893 };
-MODEL.renk.seher = ['#f4f5f7', '#181b22', '#a9aeb5', '#89222d']; MODEL.plaka.seher = '10 SHR 10'; MODEL.silindir.seher = 4;
+MODEL.renk.seher = ['#f4f5f7', '#181b22', '#a9aeb5', '#89222d']; MODEL.plaka.seher = '10 AVT 463'; MODEL.silindir.seher = 4;
 MODEL.olcu.akyel = { burun: 2.19, kuyruk: -2.204, hw: .92, a: 1.305, b: 1.38, iz: .784, ws: .325 / .315, far: [.68, .76, 1.88], stop: [.77, .885, -1.97], tavan: 1.52, kaput: 1.03, kemer: .99, plaka_on: [0, .478, 2.2], plaka_arka: [0, .45, -2.2] };
 MODEL.arabalar.akyel = { ...MODEL.arabalar.meltem, ad: 'Akyel', tip: 'Turbo beş kapı', m: 1373, Iz: 1900, a: 1.305, b: 1.38, T: 320, hp: 140, L: 2.2, W: .92 };
-MODEL.renk.akyel = ['#f1f3f5', '#15181d', '#8f979f', '#1f3b57']; MODEL.plaka.akyel = '10 AKY 10'; MODEL.silindir.akyel = 4;
+MODEL.renk.akyel = ['#f1f3f5', '#15181d', '#8f979f', '#1f3b57']; MODEL.plaka.akyel = '10 ZG 963'; MODEL.silindir.akyel = 4;
 // Zümer'in çizdiği dizel sedan (29 Aralık 2026); amblem ve kabartma plaka yok
 MODEL.olcu.alize = { burun: 2.287, kuyruk: -2.287, hw: .905, a: 1.364, b: 1.255, iz: .783, ws: .317 / .315, far: [.65, .76, 2.113], stop: [.678, .878, -2.17], tavan: 1.51, kaput: 1.275, kemer: .944, plaka_on: [0, .485, 2.289], plaka_arka: [.013, .809, -2.242], egzoz: [.438, .249, -2.249], spoiler: { roof: 1.091, rr: -2.09 } };
 MODEL.arabalar.alize = { ad: 'Alize', tip: 'Az yakan dizel sedan', m: 1220, Iz: 1720, a: 1.364, b: 1.255, h: .51, T: 247, awd: 1, mu: .78, mr: .84, hp: 95, puan: 0, L: 2.29, W: .91 };
-MODEL.renk.alize = ['#f1f3f5', '#9ca8b0', '#7f1922', '#212b39']; MODEL.plaka.alize = '10 ALZ 10'; MODEL.silindir.alize = 'dizel';
+MODEL.renk.alize = ['#f1f3f5', '#9ca8b0', '#7f1922', '#212b39']; MODEL.plaka.alize = '10 CFL 56'; MODEL.silindir.alize = 'dizel';
 // ---------- vinish.dev arabaları (CC BY 4.0, sadeleştirildi; arabalar/vinish_cevir.py); içleri var, ic: 1 camı şeffaf yapar ----------
 // https://vinish.dev/free-3d-models/ : Hot Hatchback, Sport Sedan, Executive Sedan, Electric Fastback, Boxy Off-Roader, Muscle Coupe, Rear-Engine Sports Coupe, Retro City Car, Mid-Engine Supercar
 MODEL.olcu.cakir = {"ic": 1, "burun": 2.126, "kuyruk": -2.097, "hw": 0.932, "a": 1.32, "b": 1.28, "iz": 0.775, "ws": 1.0317, "far": [0.65, 0.652, 1.872], "stop": [0.752, 0.863, -1.884], "tavan": 1.502, "kaput": 1.006, "kemer": 0.976, "plaka_on": [0.0, 0.4, 2.125], "plaka_arka": [0, 0.775, -2.112], "egzoz": [0.306, 0.224, -2.047]};

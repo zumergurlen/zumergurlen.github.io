@@ -4311,7 +4311,7 @@ sar(Sehir, 'yerKur', function (e, a) { const r = e.apply(this, a); for (const y 
 // Evlerin yerleri deneme/yerles.py ile hesaplandı (OpenStreetMap'te ev olan parseller, oyunun yolları). Modeller: meydan/yap_mah.py. Diğer binalar kımıldamaz.
 CEVRE.hazir = Promise.all([CEVRE.hazir, KONUT.al('mahalle')]);
 // bu sokaklar kilit parke, kaldırımı düzgün
-{ const S = ['7021 Sokak', '7017 Sokak', '5007 Sokak', '2023 Sokak', '18 Sokak'], e0 = Ag.prototype.ekYol; TASREN['7021 Sokak'] = TASREN['7017 Sokak'] = 1; Ag.prototype.ekYol = function () { e0.call(this); for (const r of this.r) if (S.includes(r.ad)) r.bz = 0;
+{ const S = ['7011 Sokak','7014 Sokak','7021 Sokak', '7017 Sokak', '5007 Sokak', '2023 Sokak', '18 Sokak'], e0 = Ag.prototype.ekYol; TASREN['7021 Sokak'] = TASREN['7017 Sokak'] = 1; Ag.prototype.ekYol = function () { e0.call(this); for (const r of this.r) if (S.includes(r.ad)) r.bz = 0;
     else if(r.ad==='7019 Sokak'||r.ad==='7028 Sokak') r.bz=3; }; }
 const MAH = { // [model, en, derinlik], evler: [model, x, z, dönüş, renk]
   T: [['krem', 10.6, 9.4], ['kirmizi', 12.4, 9.4], ['gri', 13, 11], ['iki', 9.6, 8.4], ['tek', 9.2, 8], ['site', 25, 14], ['a23', 11, 10.4], ['b23', 10.6, 10.4], ['viraj', 23, 14], ['onbahce', 10, 2.2], ['virajon', 27, 2.6], ['direk', .5, .5]],
@@ -4364,6 +4364,22 @@ Sehir.prototype.mahYer = function () { // binalar yerleştikten sonra: eskiler k
     [-95,-985,2,'serit','pembe'],[-127,-958,3,'tasli','krem'],
     [-140,-953,1,'asma','beyaz'],[-156,-946,3,'serit','beyaz'],
     [-203,-963,1,'duz','beton'],[-216,-958,2,'tente','beton'],
+    // 7011 ve 7012
+    [-217,-501,1,'sac','beyaz'],[-178,-443,1,'tente','krem'],
+    [-204,-427,3,'serit','beyaz'],[-137,-557,3,'cumba','yesil'],
+    [-143,-524,3,'serit','pembe'],[-159,-520,3,'ahsapKat','beyaz'],
+    [-176,-515,3,'cumba','krem'],[-193,-508,2,'asma','beyaz'],
+    [-208,-535,2,'iskelet','beton'],[-223,-531,2,'iskelet','beton'],
+    // 7015
+    [-100,-700,2,'kepenk','pembe'],[-86,-674,3,'cumba','beyaz'],
+    [-116,-692,1,'kiremit','krem'],[-103,-666,3,'kepenk','bordo'],
+    [-121,-648,1,'kiremit','beyaz'],[-150,-635,1,'kiremit','krem'],
+    [-163,-624,1,'asma','krem'],[-188,-643,1,'kiremit','beyaz'],
+    [-190,-605,1,'asma','krem'],
+    [-220,-618,4,'koyu','beyaz'],[-226,-577,3,'teras','beyaz'],
+    [-239,-565,1,'kiremit','sari'],[-271,-579,3,'cumba','pembe'],
+    [-251,-554,1,'kiremit','krem'],[-267,-544,4,'tuglaKat','beton'],
+    [-281,-533,4,'kalip','beton'],
 
     [-246,-604,3,'teras'],[-275,-596,2,'asma'],[-284,-617,2,'kiremit'],
     [-258,-629,2,'serit'],[-261,-645,2,'cumba'],[-290,-636,2,'kiremit'],
@@ -4378,9 +4394,16 @@ Sehir.prototype.mahYer = function () { // binalar yerleştikten sonra: eskiler k
     b.v=-1;b.zor=1;
     this.mah.push({m:0,x:b.x,z:b.z,r:b.r,sv06:{n,stil,ton,w:b.w,d:b.d}});
   }
+  const kose08=this.mah.find(q=>q.x===-197.99&&q.z===-634.25);
+  if(kose08){
+    const [,w,d]=MAH.T[kose08.m];
+    kose08.sv06={n:4,stil:'tuglaKat',ton:'beton',w,d};
+  }
   // Bahçe ve açık alanlar. Yalnızca genel konut şablonlarını değiştir.
   this.acik07=[];
   for(const [x,z,stil] of [
+    [-249,-497,"bahce"],[-240,-479,"bahce"],[-222,-453,"bahce"],[-215,-440,"bahce"],[-237,-528,"bahce"],
+    [-137,-685,"yikim"],[-200,-596,"bahce"],[-234,-609,"yikim"],
     [-180,-304,'bahce'],[-188,-457,'bahce'],[-89,-971,'kir'],
     [-123,-991,'kir'],[-138,-985,'bahce'],[-170,-975,'bahce'],
     [-189,-968,'bahce'],[-183,-936,'camlik'],[-211,-927,'camlik'],[-232,-953,'kir']
@@ -4506,9 +4529,33 @@ Sehir.prototype.plevneKur = function () {
     B(8.49,2.66,-2,4.58,.16,3.89,kahve);
     B(8.49,1.11,-.16,1.17,2.22,.132,beyaz);
   });
+  // Dikim alanını yol kenarından ve mevcut binalardan uzak tut.
+  {
+    const x=-166.9,z=-576.35,r=2.125;
+    if(this.ag.sd(x,z)>1.45&&!this.b.some(b=>Math.hypot(x-b.x,z-b.z)<Math.hypot(b.w,b.d)*.5+2)){
+      kur({x,z,r},(B,T)=>{
+        for(let j=-6;j<=6;j++)B(j*.32,.68,0,.16,1.36,.1,dal);
+        for(const h of [.32,1.07])B(0,h,0,4.25,.1,.13,dal);
+        for(let j=-2;j<=2;j++){
+          const a=.65*j,h=1.14+.27*Math.cos(j);
+          B(a,.215,.35,.43,.42,.43,[.033,.139,.56]);
+          T(a,h,.27,.66,h*.75,.61,j%2?yaprak:[.071,.192,.027]);
+          for(let k=0;k<3;k++)T(a+.26*Math.sin(j+k),h+.33*Math.cos(2*k+j),.78,.117,.123,.112,[.94,.085,.039]);
+        }
+      });
+    }
+  }
   for(const q of this.acik07||[])kur(q,(B,T,agac)=>{
     const w=q.w-.3,f=q.d*.5,camlik=q.stil==='camlik',bahce=q.stil==='bahce';
     B(0,-.076,0,w,.17,q.d,[.452,.346,.156]);
+    if(q.stil==='yikim'){
+      for(let i=0;i<31;i++){
+        const x=3.67*Math.sin(2.53*i),h=1.18-.237*Math.abs(x);
+        B(x,h*.52,2.87*Math.cos(3.91*i),1.23,h,.88,[tas,kum,kir,beyaz][i%4],.437*Math.sin(i),i,.227*Math.cos(i));
+      }
+      B(0,.43,f,w,.86,.165,tas);
+      return;
+    }
     for(let i=0;i<13;i++){
       const x=(i%5-2)*1.71+.38*Math.sin(i),z=3.8*Math.cos(i*2.4);
       T(x,.172,z,.476,.238,.467,i%3===0?[.302,.355,.112]:[.523,.412,.183]);
@@ -4530,7 +4577,7 @@ Sehir.prototype.plevneKur = function () {
       }
     }
   });
-  const ton07={kiremit:[.718,.271,.164],pembe:[.894,.51,.41],gri:[.584,.603,.644],sari:[.822,.744,.451],beton:[.458,.439,.397],krem,beyaz};
+  const ton07={yesil:[.594,.728,.339],bordo:[.724,.256,.181],kiremit:[.718,.271,.164],pembe:[.894,.51,.41],gri:[.584,.603,.644],sari:[.822,.744,.451],beton:[.458,.439,.397],krem,beyaz};
   const cephe=new Map([
     [-219.58,[1,beyaz,tas,'kiremit']],[-224.08,[1,krem,kahve,'kiremit']],
     [-216.67,[1,beyaz,kum,'kiremit']],[-211.85,[1,krem,tas,'asma']],
@@ -4551,6 +4598,41 @@ Sehir.prototype.plevneKur = function () {
     const [kat,boya,kenar,tip]=plan,renk=ton07[e?.ton]||boya;
     const [,en,der]=e?[0,e.w,e.d]:MAH.T[q.m],w=en-.36,z=der/2-(q.r===-1.2438 ? .96 : .49),h=kat*3.04;
     kur(q,(B,T,agac,V,o)=>{
+      if(['iskelet','tuglaKat','kalip'].includes(tip)){
+        const kolon=[.394,.374,.343],blok=[.573,.163,.062],dem=[.097,.079,.065];
+        for(let j=0;j<=kat;j++){
+          const y=j*3.04;
+          B(0,y+.126,-.2,w,.252,z*2+.52,kolon);
+          for(let k=0;k<=3;k++)for(const s of [-1,1]){
+            const x=(w-.47)*(k/3-.5),f=s*(z-.22);
+            if(j===kat){
+              for(const a of [-.113,.113])B(x+a,y+.68,f,.025,1.12,.026,dem);
+            }else B(x,y+1.55,f,.432,3.05,.424,kolon);
+          }
+          if(j===kat)break;
+          const kapali=tip==='tuglaKat'||(tip==='kalip'&&j<2);
+          if(kapali){
+            for(const s of [-1,1]){
+              for(let k=0;k<3;k++){
+                const x=(k-1)*(w-.47)/3,L=(w-.47)/3-.418;
+                B(x,y+.68,s*(z-.27),L,.86,.244,blok);
+                B(x,y+2.778,s*(z-.27),L,.49,.244,blok);
+                for(const a of [-1,1])B(x+a*(L*.5-.24),y+1.81,s*(z-.27),.484,1.46,.244,blok);
+              }
+              B(s*(w/2-.24),y+1.62,0,.236,2.77,z*2-.75,blok);
+            }
+          }else if(j===kat-1){
+            for(let k=-6;k<=6;k++){
+              B(k*w/14,y+1.61,z-.84,.074,2.88,.076,dal,0,0,.061*Math.sin(k));
+              B(k*w/14,y+2.94,0,.124,.142,2*z+.76,dal);
+            }
+          }
+          B(0,y+1.53,-.37,.271,2.99,z*1.43,kolon);
+        }
+        for(let j=0;j<6;j++)B(-w*.28,.12+j*.227,z+.52,1.33,.21,.66,j%2?tas:beyaz,0,.038*j);
+        for(let k=0;k<5;k++)B(w*.235+k*.236,.17,z+.52,.202,.326,.45,blok);
+        return;
+      }
       B(0,h/2,-.26,w,h,z*2+.52,renk);B(0,.25,z,w,.5,.1,kenar);
       const penc=(x,y,f,l,a,n,k)=>{
         B(x,y,f+.05,l+.21,a+.22,.13,k);
@@ -4644,6 +4726,20 @@ Sehir.prototype.plevneKur = function () {
           B(w*.491*s,h/2,-.27,.2,h,2*z+.58,renk);
           B(w*.492*s,.81,-.27,.211,1.58,2*z+.51,kir);
         }
+      }
+      if(tip==='kepenk'){
+        for(let k=0;k<13;k++)B(-w*.24,.117+k*.19,z+.322,w*.43,.178,.086,tas);
+        B(-w*.24,2.58,z+.307,w*.45,.195,.28,demir);
+        if(kat>2)for(const x of [-.46,0,.46])B(x*w,h/2,z+.12,.187,h,.25,[.474,.059,.035]);
+      }
+      if(tip==='ahsapKat')for(let j=0;j<kat;j++){
+        for(let k=0;k<10;k++)B(-.085*w,3.04*j+.204+k*.277,z+.102,.117*w,.263,.13,[.367,.191,.084]);
+        B(w*.245,3.04*j+.83,z+.69,.468*w,.512,.048,cam);
+      }
+      if(tip==='sac'){
+        for(let a=-5;a<=5;a++)B(w*a/12,1.04,z+.217,.074,2.08,.083,beyaz);
+        B(0,2.64,z+.65,w,.117,1.75,tas,.12);
+        B(0,1.71,z+.204,w,.98,.047,cam);
       }
       if((kat===1&&tip!=='atolye'&&tip!=='duz')||tip==='kiremit'||tip==='tasli'||tip==='kalkan'||(e?.ton==='beyaz'&&tip==='serit')){
         const d=z+.65;

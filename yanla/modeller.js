@@ -14,7 +14,7 @@ const MODEL = {
   silindir: { meltem: 4, karayel: 5, esinti: 3, firtina: 4 },
   var(id) { return Object.hasOwn(this.olcu, id); },
   // yedek gövde: model inene kadar (ya da inemezse) görünen kaba araba
-  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
+  govdeler(BODY) { for (const id in this.arabalar) { const o = this.olcu[id], d = o.burun - 2.17, hb = id === 'karayel' || id === 'esinti' || id === 'yildirim' || id === 'imbat' || id === 'kivilcim' || id === 'akyel', B = { ...BODY.doruk, nose: o.burun, tail: o.kuyruk, hw: o.hw, hood: BODY.doruk.hood.map(([l, y]) => [l > 1.03 ? l + d * (l - 1.02) / 1.15 : l, y]) }; B.hood[0][0] = o.burun; const n = B.tail + 2.27; B.trunk = BODY.doruk.trunk.map(([l, y]) => [l + n, y]); B.deck += n; if (hb) { B.hb = 1; B.rr = -1.3; } if (o.ws) { B.ws = o.ws; B.lift = .06; } BODY[id] = B; } },
   ekle(t) { for (const id in this.arabalar) { t.RENK[id] = this.renk[id]; t.PLAKA[id] = this.plaka[id]; t.CYL[id] = this.silindir[id]; t.SKOR_ARABA[id] = this.arabalar[id].ad; } },
   // --- glb okuyucu: her düğümün parçalarını { düğüm: { malzeme: geometri } } olarak verir
   oku(buf) {
@@ -43,6 +43,7 @@ const MODEL = {
       const tak = (P, S, don) => { for (const k in S) if (S[k]) { const m = new THREE.Mesh(S[k], X[k] || car[k]); m.castShadow = k === 'mPaint' || (don && k === 'mDark'); m.receiveShadow = !X[k]; if (k === 'cam') m.renderOrder = 1; if (k === 'farcam') m.renderOrder = 2; m.userData.model = 1; P.add(m); } }; tak(car.body, R.govde);
       for (const p of plk) { const q = p.rotation.y ? o.plaka_arka : o.plaka_on; p.position.set(q[0], q[1], q[2] + (p.rotation.y ? -.003 : .003)); p.scale.set(1.03, .95, 1); }
       for (const w of car.wheels) { for (const m of w.sp.children) m.visible = false; w.st.scale.set(1, 1, 1); w.st.position.x = w.s * o.iz; tak(w.sp, R.don, 1); tak(w.st, R.kaliper); }
+      if (o.egzoz) car.exh = [...o.egzoz]; if (o.spoiler) car.aY = { ...o.spoiler };
       car.gl.forEach((g, i) => g.position.set((i ? 1 : -1) * o.far[0], o.far[1], o.far[2] + .1)); car.tl.forEach((g, i) => g.position.set((i ? 1 : -1) * o.stop[0], o.stop[1], o.stop[2] - .12)); car.beam.position.set(0, o.far[1], o.far[2]); Object.assign(car, { roof: o.tavan, cowl: o.kaput, belt: o.kemer });
       const e = car.setEnv; car.setEnv = function (t, k) { e.call(this, t, k); for (const n in X) { X[n].envMap = t; X[n].envMapIntensity = k * (n === 'farcam' ? .9 : 1.1); X[n].needsUpdate = true; } }; if (car.mPaint.envMap) car.setEnv(car.mPaint.envMap, car.mPaint.envMapIntensity); car.modelli = 1; car.mR3 = R; car.modelHazir?.();
     }).catch(h => console.warn('Araba modeli takılamadı, kaba gövde kalıyor:', h));
@@ -67,3 +68,14 @@ MODEL.olcu.kivilcim = {"burun": 1.97, "kuyruk": -1.89, "hw": 0.881, "a": 1.26, "
 MODEL.arabalar.kivilcim = { ad: 'Kıvılcım', elk: 1, tip: 'Küçük, sessiz elektrikli', m: 1420, Iz: 1700, a: 1.26, b: 1.27, h: .47, T: 400, awd: 1, mu: .8, mr: .9, hp: 156, puan: 0, L: 1.98, W: .89 };
 MODEL.renk.kivilcim = ['#f0561d', '#f1f3f5', '#1fb5a8', '#23303d']; MODEL.plaka.kivilcim = '10 KVL 26'; MODEL.silindir.kivilcim = 'elk';
 addEventListener('load', () => setTimeout(async () => { for (const id of ['meltem', 'karayel', 'esinti', 'firtina']) await MODEL.al(id).catch(() => {}); }, 2500)); // oyun açıldıktan sonra arkada indir
+// Zümer'in çizdiği dört çeker pikap (29 Aralık 2026); amblemi yok, yeni araba hep listenin sonuna eklenir
+MODEL.olcu.tayfun = { burun: 2.626, kuyruk: -2.626, hw: .977, a: 1.728, b: 1.361, iz: .8285, ws: .380 / .315, far: [.662, .921, 2.435], stop: [.82, .957, -2.517], tavan: 1.801, kaput: 1.405, kemer: 1.178, plaka_on: [0, .633, 2.63], plaka_arka: [0, .576, -2.626], egzoz: [-.57, .32, -2.6], spoiler: { roof: 1.249, rr: -2.42 } };
+MODEL.arabalar.tayfun = { ad: 'Tayfun', tip: 'Dört çeker dizel pikap', m: 1970, Iz: 3410, a: 1.728, b: 1.361, h: .69, T: 435, awd: .4, mu: .84, mr: .96, hp: 163, puan: 0, L: 2.63, W: .99 };
+MODEL.renk.tayfun = ['#64798d', '#e1e4e7', '#202328', '#ae321a']; MODEL.plaka.tayfun = '10 TYF 10'; MODEL.silindir.tayfun = 'dizel';
+// Zümer'in çizdiği sedan ve beş kapı (29 Aralık 2026); amblem ve marka yazısı yok
+MODEL.olcu.seher = { burun: 2.25, kuyruk: -2.31, hw: .893, a: 1.31, b: 1.326, iz: .774, far: [.667, .688, 2.13], stop: [.749, .809, -2.13], tavan: 1.494, kaput: .985, kemer: .978, plaka_on: [0, .412, 2.248], plaka_arka: [0, .746, -2.258], ws: 1 };
+MODEL.arabalar.seher = { ...MODEL.arabalar.meltem, ad: 'Seher', tip: 'Yeni kasa aile sedanı', a: 1.31, b: 1.326, L: 2.31, W: .893 };
+MODEL.renk.seher = ['#f4f5f7', '#181b22', '#a9aeb5', '#89222d']; MODEL.plaka.seher = '10 SHR 10'; MODEL.silindir.seher = 4;
+MODEL.olcu.akyel = { burun: 2.19, kuyruk: -2.204, hw: .92, a: 1.305, b: 1.38, iz: .784, ws: .325 / .315, far: [.68, .76, 1.88], stop: [.77, .885, -1.97], tavan: 1.52, kaput: 1.03, kemer: .99, plaka_on: [0, .478, 2.2], plaka_arka: [0, .45, -2.2] };
+MODEL.arabalar.akyel = { ...MODEL.arabalar.meltem, ad: 'Akyel', tip: 'Turbo beş kapı', m: 1373, Iz: 1900, a: 1.305, b: 1.38, T: 320, hp: 140, L: 2.2, W: .92 };
+MODEL.renk.akyel = ['#f1f3f5', '#15181d', '#8f979f', '#1f3b57']; MODEL.plaka.akyel = '10 AKY 10'; MODEL.silindir.akyel = 4;

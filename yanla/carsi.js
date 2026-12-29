@@ -2,6 +2,7 @@
 // index.html'de cevre.js'ten SONRA, gonen.js'ten ÖNCE yüklenir. Dosyalar inmezse oyun eski çizimleriyle devam eder.
 const CARSI = {
   yol: 'modeller/carsi/', G: {}, tam: false,
+  SUR: {"anit": "61591f", "aqua": "bf6429", "carsi_camii": "e50031", "cheetah": "b8ea58", "cop": "75fb6f", "duz": "fc2a18", "ev": "7994f7", "first_crack": "90a1b8", "kamu": "6720b8", "karakol": "a2c691", "komagene": "714d94", "konut": "6491ee", "mahalle": "d7c911", "meydan": "7cdb38", "moonlight": "4b83e5", "ozenc": "609dac", "park": "ff716e", "petrol": "c2261a", "sehir": "dc5590", "trafik": "3b8a5b", "trafik_uzak": "6ce793", "vegas": "91a5e9", "villa": "7685e3", "yeni": "6507f5"}, // dosya sürümleri (yap.py yazar): model değişince telefonda eskisi kalmasın
   DOSYA: ['anit', 'meydan', 'carsi_camii', 'komagene', 'ozenc', 'first_crack', 'cheetah', 'vegas', 'moonlight', 'cop', 'trafik', 'trafik_uzak'],
   // haritadaki dükkân adı -> model
   DUK: { 'Özenç Yöresel Şarküteri': 'ozenc', 'First Crack Coffee House': 'first_crack', 'Cheetah Lounge': 'cheetah', 'Vegas Cafe': 'vegas', 'Arkadaş Emlak': 'komagene', 'Moonlight Cafe': 'moonlight' },
@@ -11,8 +12,8 @@ const CARSI = {
   MOON: { u: 4.55, w: 9, d: 20.6 }, // Moonlight arsası: dükkânın sağına kayma, yarı genişlik, derinlik
   // önce sıkıştırılmış dosya (.glb.gz, yarısından küçük), o yoksa ya da telefon açamıyorsa düz .glb
   indir(d) {
-    const duz = () => fetch(this.yol + d + '.glb').then(r => { if (!r.ok) throw new Error(d + ' ' + r.status); return r.arrayBuffer(); }); if (typeof DecompressionStream === 'undefined') return duz();
-    return fetch(this.yol + d + '.glb.gz').then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(b => { if (new DataView(b).getUint32(0, true) !== 0x46546c67) throw 0; return b; }).catch(duz);
+    const v = this.SUR[d] ? '?v=' + this.SUR[d] : '', duz = () => fetch(this.yol + d + '.glb' + v).then(r => { if (!r.ok) throw new Error(d + ' ' + r.status); return r.arrayBuffer(); }); if (typeof DecompressionStream === 'undefined') return duz();
+    return fetch(this.yol + d + '.glb.gz' + v).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(b => { if (new DataView(b).getUint32(0, true) !== 0x46546c67) throw 0; return b; }).catch(duz);
   },
   yukle() {
     return Promise.all(this.DOSYA.map(d => this.indir(d)))
@@ -46,7 +47,7 @@ const CARSI = {
     sar('ufak', function (e) { const r = e(); if (C.G.konteyner) this.konI = this.inst(C.G.konteyner.t, this.W.mVC, 8); return r; });
     // aşağıdaki bahçede oturanlar aşağıda dursun
     sar('canli', function (e) { const r = e(), I = this.yy[4], M = new THREE.Matrix4(); for (const o of this.oturan || []) if (o.dy) for (let i = 0; i < I.count; i++) { I.getMatrixAt(i, M); const q = M.elements; if (Math.abs(q[12] - o.x) < .01 && Math.abs(q[14] - o.z) < .01) { q[13] += o.dy; I.setMatrixAt(i, M); } } I.instanceMatrix.needsUpdate = true;
-      const k = this.tr.findIndex(t => t.t === 6); if (C.G.kamyon && k > 3) this.tr.splice(3, 0, this.tr.splice(k, 1)[0]); return r; }); // çöp kamyonu sıranın başına: her görüntü ayarında trafiğe çıksın
+      const k = this.tr.findIndex(t => t.t === 6); if (C.G.kamyon && k > 6) this.tr.splice(6, 0, this.tr.splice(k, 1)[0]); return r; }); // çöp kamyonu sıranın başına: her görüntü ayarında trafiğe çıksın
     // Moonlight çukuru: zemin arsanın içinde çizilmez
     sar('zeminKur', function (e) { const r = e(), m = this.mZ, e0 = m.onBeforeCompile; m.onBeforeCompile = s => { e0(s); const k = C.cukur; if (!k) return; s.uniforms.uCuA = { value: new THREE.Vector4(k.x, k.z, Math.cos(k.r), Math.sin(k.r)) }; s.uniforms.uCuB = { value: new THREE.Vector3(k.w, -k.d, -.12) }; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uCuA; uniform vec3 uCuB;\nvoid main() { { vec2 q = vWP.xz - uCuA.xy, l = vec2(q.x * uCuA.z - q.y * uCuA.w, q.x * uCuA.w + q.y * uCuA.z); if (abs(l.x) < uCuB.x && l.y > uCuB.y && l.y < uCuB.z) discard; }'); }; return r; });
     // Çarşı Camii ve saat kulesi

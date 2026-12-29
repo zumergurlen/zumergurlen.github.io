@@ -79,3 +79,7 @@ MODEL.renk.seher = ['#f4f5f7', '#181b22', '#a9aeb5', '#89222d']; MODEL.plaka.seh
 MODEL.olcu.akyel = { burun: 2.19, kuyruk: -2.204, hw: .92, a: 1.305, b: 1.38, iz: .784, ws: .325 / .315, far: [.68, .76, 1.88], stop: [.77, .885, -1.97], tavan: 1.52, kaput: 1.03, kemer: .99, plaka_on: [0, .478, 2.2], plaka_arka: [0, .45, -2.2] };
 MODEL.arabalar.akyel = { ...MODEL.arabalar.meltem, ad: 'Akyel', tip: 'Turbo beş kapı', m: 1373, Iz: 1900, a: 1.305, b: 1.38, T: 320, hp: 140, L: 2.2, W: .92 };
 MODEL.renk.akyel = ['#f1f3f5', '#15181d', '#8f979f', '#1f3b57']; MODEL.plaka.akyel = '10 AKY 10'; MODEL.silindir.akyel = 4;
+// Zümer'in çizdiği dizel sedan (29 Aralık 2026); amblem ve kabartma plaka yok
+MODEL.olcu.alize = { burun: 2.287, kuyruk: -2.287, hw: .905, a: 1.364, b: 1.255, iz: .783, ws: .317 / .315, far: [.65, .76, 2.113], stop: [.678, .878, -2.17], tavan: 1.51, kaput: 1.275, kemer: .944, plaka_on: [0, .485, 2.289], plaka_arka: [.013, .809, -2.242], egzoz: [.438, .249, -2.249], spoiler: { roof: 1.091, rr: -2.09 } };
+MODEL.arabalar.alize = { ad: 'Alize', tip: 'Az yakan dizel sedan', m: 1220, Iz: 1720, a: 1.364, b: 1.255, h: .51, T: 247, awd: 1, mu: .78, mr: .84, hp: 95, puan: 0, L: 2.29, W: .91 };
+MODEL.renk.alize = ['#f1f3f5', '#9ca8b0', '#7f1922', '#212b39']; MODEL.plaka.alize = '10 ALZ 10'; MODEL.silindir.alize = 'dizel';

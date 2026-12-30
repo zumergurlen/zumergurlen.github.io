@@ -4305,7 +4305,7 @@ Sehir.prototype.y37Kur = function () {
       for (const [a, c, w, d] of [[-29.7, 7.2, 10.6, .3], [-15.6, 7.2, 10, .3], [-22.8, -7, 24.4, .3], [-35, 0, .3, 14], [-28, 4.4, 9, 1.2], [-15, -4.4, 1.6, 1.6]]) y37Kutu(this, ...b.F(a, c), b.r, w, d); }
     if (b.ad.startsWith('villa')) { const E = b.E * b.ol; for (const s of [-1, 1]) y37Kutu(this, ...b.F(s * (b.E / 2 - .2), (b.g) / 2), b.r, .4, (b.D + b.g) * b.ol); } }
   this.aquaKur();
-  for (const b of Y37.A) { const o = this.ozel(b.x, b.z, b.r); o.scale.setScalar(b.ol); this.y37Koy(o, 'apart_' + b.t, b.x, b.z, b.c); }
+
   // kargo araçları ve koliler
   const bo = c => g => { const q = g.clone(), A = q.attributes.color, n = A.count, C = new Float32Array(n * 3); for (let i = 0; i < n; i++) { C[i * 3] = A.getX(i) * c[0]; C[i * 3 + 1] = A.getY(i) * c[1]; C[i * 3 + 2] = A.getZ(i) * c[2]; } q.setAttribute('color', new THREE.BufferAttribute(C, 3)); return q; };
   this.vn37 = []; for (const t of this.tab) { const k = KRG[t.ad]; const s = Math.sin(t.r), c = Math.cos(t.r), L = (a, d) => [t.x + c * a + s * d, t.z - s * a + c * d]; if (t.ad === 'Antepten Künefe') { const [x, z] = L(0, 1.25), o = this.ozel(x, z, t.r); this.y37Koy(o, 'kunefe_on', x, z); continue; } if (!k || !t.b) continue; const w = (t.gw || 7) / 2; { const [x, z] = L(-w + 1.2, .75), o = this.ozel(x, z, t.r); this.y37Koy(o, 'kargo_koli', x, z); } let yer = null; for (const a of [w + 1.5, -w - 1.5, w + 5, -w - 5, 0]) { const [x, z] = L(a, SB + 1.18); if (!this.gecit.some(g => { const q = {}; this.ag.nokta(g.r, g.s, q); return Math.hypot(q.x - x, q.z - z) < 7; }) && this.ag.sd(...L(a + 3.6, SB + 1.2)) > -3 && this.ag.sd(...L(a - 3.6, SB + 1.2)) > -3 && !this.vn37.some(v => Math.hypot(v[0] - x, v[1] - z) < 7)) { yer = [x, z]; break; } } if (!yer) continue; const r = t.r + PI / 2, o = this.ozel(yer[0], yer[1], r); o.position.y = YY; this.y37Koy(o, 'kargo_van', yer[0], yer[1], '#ffffff', 0, 0, 0, { duvar: bo(k[0]), metal: bo(k[1]) }); for (const f of [-1, 1]) T(o, k[2], 2.9, .5, f * 1.0, 1.72, -1.0, null, k[3], f * PI / 2); (this.sab ||= []).push({ x: yer[0], z: yer[1], r, bb: [-2, -.7, .7, 2], yr: 1.05, ks: 1 }); this.vn37.push(yer); }
@@ -5051,6 +5051,16 @@ Sehir.prototype.plevneKur = function () {
   }
   }
   // Seda Sokak • Ağustos 2026. Cepheler için ikiz plan, ayrı veranda ve bahçe tipleri.
+  const al15=(B,V,x,y,z,w,d,m,c,k)=>{
+    const l=w/2+.33,H=l*m;
+    V.add(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-w/2,0),new THREE.Vector2(w/2,0),new THREE.Vector2(0,H)]),{depth:d,bevelEnabled:false}),M4(x,y,z-d),c);
+    for(const t of [-1,1]){
+      const a=-t*Math.atan(m),r=l*Math.sqrt(1+m*m)+.055;
+      B(x+t*l/2,y+H/2+.075,z-d/2,r,.16,d+.71,k,0,0,a);
+      B(x+t*l/2,y+H/2,z+.37,r,.16,.12,beyaz,0,0,a);
+    }
+    V.add(new THREE.CylinderGeometry(.17,.17,.09,12).rotateX(PI/2),M4(x,y+.32,z+.05),demir);
+  };
   const sedaBas=this.ozl.length;
   for(const q of this.sedaBlok)kur(q,(B,T,agac,V,o)=>{
     const {u,j,ton}=q,sol=u===16,arka=u===-39,modern=ton==='m',
@@ -5076,9 +5086,7 @@ Sehir.prototype.plevneKur = function () {
       B(s*4.7,8.41,-1,.44,1.46,.5,tas);B(s*4.7,9.12,-1,.58,.1,.64,metal);
       B(a,5.77,4.93,4.64,2.95,1.69,ana);
       B(a,7.24,5,5.05,.21,2.15,acik);
-      B(a,7.55,5.89,4.85,.51,.17,c);
-      B(a,7.59,6,.32,.3,.06,metal);
-      for(let i=0;i<4;i++)B(a,7.48+.068*i,6.04,.32,.021,.046,tas);
+      al15(B,V,a,7.33,5.94,4.64,3.77,.32,c,kir);
       camlik(a,5.82,5.82,2.92,1.68,modern?metal:beyaz);
       camlik(s*1.67,5.82,4.18,1.36,1.65,c);
       camlik(s*1.75,2.9,4.18,1.4,2.11,f);
@@ -5116,9 +5124,13 @@ Sehir.prototype.plevneKur = function () {
         B(a,4.19,5.31,5.21,.145,2.86,sol?ah:kir,.126);
         B(a,4.01,6.72,5.25,.12,.14,f);
       }
-      B(s*2.24,.58,4.2,2.8,1.21,.14,gri);
-      for(let i=0;i<6;i++)B(s*2.24,.11+i*.19,4.29,2.66,.157,.07,[.54,.53,.47]);
-      B(s*1.6,.018,7.6,3.15,.07,6.81,cakil);
+      B(s*1.75,2.55,4.33,1.59,2.34,.18,f);
+      B(s*1.75,2.91,4.45,.92,1.21,.06,cam);
+      B(s*1.19,2.51,4.48,.07,.34,.06,acik);
+      B(s*1.75,3.98,5.01,2.65,.15,1.88,kir,.19);
+      for(let k=0;k<8;k++)B(s*1.75,.087*(8-k),4.7+.361*k,2.08,.174*(8-k),.365,k%2?tas:cakil);
+      B(s*1.75,.018,8.82,1.98,.07,3.56,cakil);
+      if(s<0){B(0,.59,7.4,.19,1.19,6.62,cakil);B(0,.98,z,.4,1.97,.4,acik)}
       if((j+s)%3===0||j===2&&!sol){
         B(a+s*1.74,5.53,5.99,.98,.62,.41,beyaz);
         V.add(new THREE.CylinderGeometry(.23,.23,.04,10).rotateX(PI/2),M4(a+s*1.74,5.52,6.21),tas);
@@ -5146,7 +5158,7 @@ Sehir.prototype.plevneKur = function () {
       B(s*3.22,.802,z,.35,1.62,.38,cakil);
       B(s*3.22,1.64,z,.46,.09,.45,beyaz);
       B(s*3.22,1.82,z,.16,.28,.16,metal);B(s*3.22,1.83,z+.09,.11,.17,.023,[1,.76,.39]);
-      if(j!==6){B(s*1.55,.61,z,3.06,1.2,.074,metal);for(let k=0;k<12;k++)B(s*(.125+k*.253),1.32,z,.037,.47+.18*Math.cos(k*.53),.04,metal)}
+      {B(s*1.61,.41,z,2.85,.81,.074,metal);B(s*1.61,1.16,z,2.86,.07,.09,metal);for(let k=0;k<12;k++)B(s*(.28+k*.24),1.08,z,.037,.86+.18*Math.cos(k*.53),.04,metal)}
       if(doku||j<2||j===4&&sol){
         const h=doku?5.6:3.8;
         agac(s*6.94,8.46,h);
@@ -5227,13 +5239,12 @@ Sehir.prototype.plevneKur = function () {
   // 100. Yıl • kapı, sundurma, balkon ve bahçe tipleri
   const koyu14=[.067,.079,.085], metal14=[.071,.084,.09], kiremit14=[.46,.137,.066],
     bahar14=[.176,.289,.071],yes14=[.058,.159,.036],toprak14=[.41,.322,.214];
-  for(const q of this.alan14)if(q!==this.spor14)kur(q,(B,T,agac,V,o)=>{
-    const {tur,w,d}=q,h=w/2,f=d/2,site=tur==='site',depo=tur==='depo',kat=tur==='teras'||tur==='cati'?3:2,
-      yal=tur==='modern'||tur==='koyu'||tur==='teras', no=Math.abs(Math.floor(q.u+q.ist)),ac=tur==='teras',
-      ana=({koyu:[.23,.235,.229],sari:[.864,.619,.332],bej:[.76,.61,.46],gri:[.49,.52,.5],kiremit:[.86,.73,.58]})[tur]||beyaz,
-      t=site?[.117,.215,.172]:yal?koyu14:dal,Y=3.02*kat+.32;
-    B(0,-.074,1.66,w+1.2,.16,d+4.72,depo?tas:[.269,.32,.108]);
-    if(depo){
+  // Aqua çevresi. Eski apartmanların ayrılmış parsellerini koru.
+  this.aqua15=(Y37.A||[]).map((b,i)=>({...b,tur:'aqua',w:b.ol*14.2,d:b.ol*14.2,u:i,ist:0}));
+  for(const q of [...this.alan14,...this.aqua15])if(q!==this.spor14)kur(q,(B,T,agac,V,o)=>{
+    const {tur,w,d}=q,h=w/2,f=d/2,no=Math.abs(Math.round(q.u+q.ist)),aq=tur==='aqua';
+    if(tur==='depo'){
+      B(0,-.074,1.66,w+1.2,.16,d+4.72,tas);
       B(0,2.84,0,w,5.75,d,[.49,.493,.47]);B(0,5.75,0,w+.75,.22,d+.6,gri);
       for(const b of [-1,1]){
         B(b*w*.234,2.24,f+.08,w*.4,4.4,.14,koyu14);
@@ -5241,85 +5252,63 @@ Sehir.prototype.plevneKur = function () {
       }
       B(0,4.98,f+.22,w,.85,.44,no%2?kir:gri);B(0,.01,f+2,w,.055,4,tas);return;
     }
-    B(0,ac?.96:.23,ac?-1.1:0,ac?w*.68:w,ac?2.03:.57,ac?d-2.3:d,tas);
-    B(0,ac?(Y+2.77)/2:Y/2,0,w,ac?Y-2.77:Y,d,ana);
-    for(const k of [-1,1])B(k*(h-.19),Y/2,0,.35,Y,d+.15,site?beyaz:ana);
-    B(0,Y,0,w+.61,.21,d+.76,beyaz);
-    if(yal||site){
-      B(0,Y+.23,0,w+.45,.34,d+.54,t);
-      B(0,Y+.64,-1.1,w*.66,.64,d*.59,ana);
-      if(site)B(0,Y+.36,f-.71,w+.2,.16,2.68,[.235,.265,.226],.27);
-    }else{
-      V.add(new THREE.CylinderGeometry(.14,1,1,4).rotateY(PI/4).scale((h+.44)*1.414,1.94,(f+.48)*1.414),M4(0,Y+1.04,0),kiremit14);
-      B(-w*.28,Y+1.24,-.45,.43,2.5,.48,ana);B(-w*.28,Y+2.52,-.45,.6,.14,.64,tas);
-      if(no%3===0){
-        B(1,Y+1.3,1.82,2.18,.11,1.62,[.081,.123,.185],.5);
-        V.add(new THREE.CylinderGeometry(.24,.24,2.19,8).rotateZ(PI/2),M4(1,Y+1.87,1.09),beyaz);
+    const cep=aq?f-.22:f+3.7,arka=-f+.64,gen=w*(aq?.71:.79),on=cep-5.4,
+      der=on-arka,z=(arka+on)/2,s=no%2?-1:1,y=6.17+.11*(no%3),
+      duvar=aq?[.88,.817,.675]:[[.8,.654,.49],[.91,.87,.78],[.58,.66,.69],[.87,.67,.56],[.72,.736,.63]][no%5],
+      ah=no%4===2&&!aq?demir:[.135,.058,.024],cati=no%3?[.42,.088,.033]:[.285,.066,.035],
+      a=s*gen*.235,p=-s*gen*.24,b=gen*.53;
+    B(0,-.073,(cep-f)/2,w-.08,.16,cep+f,[.195,.293,.078]);
+    B(0,y/2,z,gen,y,der,duvar);
+    B(a,y/2,on+.68,b,y,1.39,duvar);
+    B(0,.18,z,gen+.09,.36,der+.09,tas);
+    B(0,y,z,gen+.74,.2,der+.8,beyaz);
+    // Ana çatı ve sokağa doğru çıkan üçgen alınlık
+    for(const k of [-1,1]){
+      const l=der/2+.47;
+      B(0,y+.1+l*.146,z+k*l/2,gen+.92,.16,l*1.06,cati,k*.284);
+      V.add(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-der/2,0),new THREE.Vector2(der/2,0),new THREE.Vector2(0,l*.29)]),{depth:.12,bevelEnabled:false}),M4(k*(gen/2-.11),y,z,0,k*PI/2,0),duvar);
+      for(const j of [-1,1])for(const yy of [1.82,4.74]){
+        B(k*gen/2,yy,z+j*der*.254,.11,1.6,1.46,ah);
+        B(k*(gen/2+.07),yy,z+j*der*.254,.05,1.43,1.32,cam);
+        B(k*(gen/2+.11),yy,z+j*der*.254,.05,1.45,.065,ah);
       }
+      B(k*(h-.14),.43,z+1.8,.19,.87,der+3.6,tas);
+      B(k*gen*.23,4.73,arka-.04,1.77,1.61,.13,ah);
+      B(k*gen*.23,4.73,arka-.12,1.61,1.47,.06,cam);
     }
-    const penc=(x,y,z,w1,y1)=>{
-      const s=Math.sign(z);
-      B(x,y,z,w1+.19,y1+.2,.12,site?beyaz:t);
-      B(x,y,z+s*.079,w1,y1,.052,[.079,.129+.013*(no%5),.184]);
-      B(x,y,z+s*.13,.063,y1,.047,beyaz);
-      B(x,y-y1/2-.11,z+s*.09,w1+.33,.09,.235,beyaz);
+    al15(B,V,a,y,on+1.42,b,3.45,.41,duvar,cati);
+    B(p,y+.67,z,.5,1.96,.48,duvar);B(p,y+1.68,z,.68,.16,.67,cati);
+    const penc=(x,yy,zz,W)=>{
+      B(x,yy,zz,W+.21,1.93,.14,beyaz);B(x,yy,zz+.09,W,1.75,.09,ah);
+      for(let i=-1;i<=1;i++)B(x+i*W/3,yy,zz+.146,W/3-.096,1.55,.041,cam);
+      B(x,yy-.98,zz+.09,W+.33,.105,.34,beyaz);
+      const n=(no+Math.round(yy))%4;
+      for(let i=0;i<2+n;i++)B(x,yy+.87-i*.104,zz+.19,W+.05,.095,.054,ah);
     };
-    for(let k=ac?1:0;k<kat;k++){
-      const y=.34+3.02*k;
-      for(const a of [-1,1]){
-        penc(a*w*.277,y+1.52,-f-.05,1.61,1.46);
-        for(const b of [-1,1]){
-          B(a*(h+.04),y+1.5,b*d*.238,.11,1.66,1.54,beyaz);
-          B(a*(h+.105),y+1.5,b*d*.238,.045,1.48,1.38,cam);
-        }
-      }
-      penc(-w*.286,y+1.56,f+.087,w*.26,1.58);
-      penc(w*.204,y+1.37,f+.084,w*.342,2.34);
-      if(k===0){
-        B(-.66,y+1.12,f+.16,1.13,2.32,.16,dal);
-        B(-.66,y+1.52,f+.25,.73,.92,.048,cam);
-        B(-.66,.16,f+.48,1.55,.31,.84,beyaz);
-      }
-      const W=ac?w+.49:w*.5,X=ac?0:w*.223;
-      B(X,y,f+.82,W,.19,1.79,beyaz);
-      if(k>0||site){
-        B(X,y+.52,f+1.64,W,.93,.085,ac||site?beyaz:yal?cam:ana);
-        B(X,y+1.05,f+1.64,W,.058,.072,t);
-        for(const b of [-1,1])B(X+b*(W/2-.05),y+.51,f+.832,.09,.91,1.6,ana);
-      }
-      if(!k){
-        B(X,y+2.77,f+.93,W+.15,.096,1.99,site||yal?t:kir,.091);
-        for(let n=0;n<=5;n++)B(X+W*(n/5-.5),y+1.37,f+1.64,.073,2.71,.079,t);
-        if(no%2)B(X,y+1.4,f+1.59,W,2.57,.055,cam);
-      }
+    for(let i=0;i<13;i++)B(a,.57+i*.438,on+1.38,b,.026,.04,[.52,.447,.351]);
+    penc(a,4.77,on+1.435,b*.68);penc(a,1.79,on+1.435,b*.71);penc(p,4.77,on+.065,gen*.287);
+    B(p,1.49,on+.08,1.43,2.39,.17,ah);B(p,1.81,on+.18,.88,1.27,.07,cam);
+    B(p+.52,1.41,on+.23,.045,.47,.06,beyaz);
+    B(0,3.25,on+1.07,gen+.46,.16,2.54,cati,.233);
+    B(0,2.94,on+2.31,gen+.47,.18,.16,beyaz);
+    for(const k of [-1,1])B(p+gen*.184*k,1.59,on+2.14,.215,2.69,.22,beyaz);
+    B(p,.165,on+1.22,gen*.44,.34,2.5,tas);
+    B(p,.086,on+2.68,2.02,.18,.5,beyaz);
+    for(let i=0;i<6;i++)B(p,.031,on+3.03+i*.42,1.72,.06,.402,i%2?beyaz:[.52,.215,.134]);
+    for(const k of [-1,1]){
+      const e=p+k*.92,L=h-.13-k*e;
+      B(e,.84,cep,.26,1.7,.26,duvar);B(e,1.74,cep,.36,.1,.35,beyaz);
+      B(e+k*L/2,.36,cep,L,.72,.2,tas);B(e+k*L/2,.74,cep,L,.08,.26,beyaz);
+      B(e+k*L/2,1.24,cep,L,.055,.055,demir);
+      for(let i=.2;i<L;i+=.32)B(e+k*i,1.04,cep,.041,.61,.042,demir);
+      V.add(new THREE.CylinderGeometry(.33,.215,.53,9),M4(p+k*1.31,.27,cep-.89),cati);
+      B(p+k*1.31,.84,cep-.89,.071,1.01,.07,ah);T(p+k*1.31,1.37,cep-.89,.52,.49,.49,yaprak);
     }
-    B(-h+.17,Y/2,f+.17,.093,Y,.113,tas);
-    if(no%3!==1){
-      B(-h+.87,3.09,f+.29,.94,.55,.47,beyaz);
-      V.add(new THREE.CylinderGeometry(.198,.198,.08,8).rotateX(PI/2),M4(-h+.87,3.09,f+.53),gri);
-    }
-    if(site||no%3===1){
-      B(h*.47,Y+.88,0,.076,1.72,.08,gri);
-      T(h*.47,Y+1.62,0,.52,.53,.16,beyaz);
-    }
-    const z=f+3.79,bar=site||yal?1.06:.71;
-    B(-.56,.017,f+2.18,2.11,.069,3.86,tas);
-    if(!ac)for(const a of [-1,1]){
-      const L=h-1.19,x=a*(h+1.2)/2;
-      B(x,bar/2,z,L,bar,.21,no%2?beyaz:tas);
-      B(x,bar+.04,z,L+.07,.096,.29,tur==='kiremit'?kir:beyaz);
-      B(a*1.19,.809,z,.269,1.61,.29,beyaz);
-      B(a*1.19,1.67,z,.34,.117,.35,t);
-      B(x,bar+.69,z,L,.05,.05,metal14);
-      for(let n=0;n<12;n++)B(x+L*(n/11-.5),bar+.39,z,.036,.72,.043,metal14);
-      if(site||tur==='modern')B(x,bar+.367,z-.069,L,.641,.049,yes14);
-      for(let n=0;n<3;n++)T(a*(1.65+n*L*.31),1.01,f+2.88,.65,.75+.33*(n%2),.59,n%2?yes14:bahar14);
-    }
-    if(!ac){
-      B(0,.633,z,2.11,1.27,.064,koyu14);
-      for(let n=0;n<9;n++)B(-.94+.235*n,1.33,z,.035,.36,.042,metal14);
-      if(no%2||site)agac(-h+.87,f+1.53,site?4.43:3.82);
-    }
+    for(let i=-3;i<=3;i++)B(p+.216*i,.71,cep,.18,1.33,.073,ah);
+    B(p,1.36,cep,1.62,.07,.084,demir);
+    B(a,.71,cep-.83,b-.7,1.4,.86,yes14);
+    if(no%3)agac(s*(h-1.24),cep-2.11,3.58+no%3);
+    else T(s*(h-1.2),2.45,cep-2.1,.9,2.47,.94,yes14);
   });
   // Parkın oyun bölümü
   kur({x:SEDA13.p(-77,-40)[0],z:SEDA13.p(-77,-40)[1],r:SEDA13.r},(B,T,agac,V)=>{
